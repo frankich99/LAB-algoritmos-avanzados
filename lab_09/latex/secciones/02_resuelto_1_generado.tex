@@ -1,0 +1,38 @@
+\begin{lstlisting}[language=Python,caption={Huffman completo sobre bytes: código ejecutable}]
+def resuelto_1() -> dict:
+    """Huffman completo sobre b'AAAABBCD' con verificación de entropía y longitud."""
+    data = b"AAAABBCD"
+    freq = dict(Counter(data))
+    root = build_tree(data)
+    codes = make_codes(root)
+    bits = huffman_encode(data, codes)
+    restored = huffman_decode(bits, root, len(data))
+    assert restored == data
+    assert sum(freq.values()) == len(data)
+    ordered = sorted(codes.values())
+    assert all(not ordered[i + 1].startswith(ordered[i]) for i in range(len(ordered) - 1))
+    n = len(data)
+    h_val = -sum((c / n) * math.log2(c / n) for c in freq.values())
+    l_val = sum((c / n) * len(codes[s]) for s, c in freq.items())
+    assert abs(h_val - 1.75) < 1e-12 and abs(l_val - 1.75) < 1e-12
+    return {
+        "entrada": data.decode("ascii"),
+        "codigos": {chr(k): v for k, v in sorted(codes.items())},
+        "bits": bits,
+        "bits_totales": len(bits),
+        "entropia_H": round(h_val, 4),
+        "longitud_promedio_L": round(l_val, 4),
+        "reconstruccion_exacta": restored == data,
+    }
+\end{lstlisting}
+\noindent\textbf{Resultado de la ejecución:}
+\begin{lstlisting}[style=consolestyle]
+>>> resuelto_1()
+{'entrada': 'AAAABBCD',
+ 'codigos': {'A': '0', 'B': '10', 'C': '110', 'D': '111'},
+ 'bits': '00001010110111',
+ 'bits_totales': 14,
+ 'entropia_H': 1.75,
+ 'longitud_promedio_L': 1.75,
+ 'reconstruccion_exacta': True}
+\end{lstlisting}

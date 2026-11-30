@@ -1,0 +1,24 @@
+\begin{lstlisting}[language=Python,caption={RLE binario y tamaño total: código ejecutable}]
+def resuelto_3() -> dict:
+    """RLE binario sobre b'AAAAAABBBBCCCCCCCCCC' y medición del tamaño total Sc = 8 + 3r."""
+    data = b"AAAAAABBBBCCCCCCCCCC"
+    payload = rle_compress(data)
+    restored = rle_decompress(payload)
+    assert restored == data and len(payload) == 17
+    return {
+        "original_bytes": len(data),
+        "comprimido_bytes": len(payload),
+        "formula": "8 + 3*3 = 17",
+        "ahorro_pct": round((1.0 - len(payload) / len(data)) * 100.0, 2),
+        "reconstruccion_exacta": restored == data,
+    }
+\end{lstlisting}
+\noindent\textbf{Resultado de la ejecución:}
+\begin{lstlisting}[style=consolestyle]
+>>> resuelto_3()
+{'original_bytes': 20,
+ 'comprimido_bytes': 17,
+ 'formula': '8 + 3*3 = 17',
+ 'ahorro_pct': 15.0,
+ 'reconstruccion_exacta': True}
+\end{lstlisting}

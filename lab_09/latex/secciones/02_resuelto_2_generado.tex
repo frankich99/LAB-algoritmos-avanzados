@@ -1,0 +1,36 @@
+\begin{lstlisting}[language=Python,caption={Reconstrucción Huffman canónica y metadatos: código ejecutable}]
+def resuelto_2() -> dict:
+    """Reconstrucción Huffman canónica desde longitudes (Sección 8.2)."""
+    lengths = {
+        ord("A"): 2,
+        ord("B"): 2,
+        ord("C"): 2,
+        ord("D"): 3,
+        ord("E"): 3,
+    }
+    codes = canonical_codes_demo(lengths)
+    readable = {chr(k): v for k, v in codes.items()}
+    assert readable == {"A": "00", "B": "01", "C": "10", "D": "110", "E": "111"}
+    sample = b"AAABBBCCCDE"
+    encoded_bits = "".join(codes[b] for b in sample)
+    return {
+        "longitudes": {chr(k): v for k, v in lengths.items()},
+        "codigos_canonicos": readable,
+        "muestra": sample.decode("ascii"),
+        "bits_codificados": len(encoded_bits),
+        "flujo_bits": encoded_bits,
+    }
+\end{lstlisting}
+\noindent\textbf{Resultado de la ejecución:}
+\begin{lstlisting}[style=consolestyle]
+>>> resuelto_2()
+{'longitudes': {'A': 2, 'B': 2, 'C': 2, 'D': 3, 'E': 3},
+ 'codigos_canonicos': {'A': '00',
+                       'B': '01',
+                       'C': '10',
+                       'D': '110',
+                       'E': '111'},
+ 'muestra': 'AAABBBCCCDE',
+ 'bits_codificados': 24,
+ 'flujo_bits': '000000010101101010110111'}
+\end{lstlisting}
