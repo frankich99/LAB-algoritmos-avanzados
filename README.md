@@ -52,6 +52,7 @@ Cada laboratorio incluye:
 | **[Lab 06](lab_06/)** | Algoritmos de Teoría de Números y Aritmética Modular | MCD Euclides clásico y extendido ($ax+by=d$), Inversos modulares, Congruencias lineales, Exponenciación binaria modular ($O(\log b)$) y Teorema Chino del Resto (TCR) analítico con traza | Teorema de Lamé: $k \le 5\log_{10}(\min(a,b)) + 1$<br>Bezout: $ax \equiv d \pmod m$<br>Potencia rápida: $\le 2\lfloor\log_2 b\rfloor$ mults vs $b-1$<br>TCR: solución única $\pmod M$ con $\gcd(m_i, m_j)=1$ |
 | **[Lab 07](lab_07/)** | Primalidad, Grupos y Algoritmos Probabilísticos | División de prueba, test de Fermat, Miller–Rabin con conteo de cuadrados modulares, generación de probables primos (16 a 1024 bits) y análisis de testigos/mentirosos | Error de Miller–Rabin: $\le 4^{-r}$ para $r$ bases independientes<br>Números de Carmichael (561, 1105, 1729) engañan a Fermat<br>Suite de 32 pruebas unitarias al 100% |
 | **[Lab 08](lab_08/)** | FFT, Polinomios y Transformadas sobre Campos Finitos | Convolución directa $\Theta(mn)$, FFT recursiva Cooley–Tukey, FFT iterativa con *bit-reversal*, IFFT por conjugación, NTT/INTT modular ($p = 998244353$ y $p = 17$) | Multiplicación de polinomios en $\Theta(N\log N)$<br>NTT exacta en $\mathbb{F}_p$ (sin redondeo); FFT limitada por la mantisa IEEE 754<br>Suite de 21 pruebas unitarias al 100% |
+| **[Lab 09](lab_09/)** | Algoritmos de compresión sin pérdida | Huffman clásico y canónico (formato `CMP9`), RLE binario (`>BH`) y LZ77 con ventana deslizante de 4 KiB | Cota de Shannon: $H(X) \le L < H(X)+1$<br>Eficiencia de $99.16\%$ en texto español; $85.75\%$ de ahorro con LZ77 y $99.94\%$ con RLE en símbolo único<br>Suite de 24 pruebas unitarias (14 casos mínimos) al 100% |
 
 ---
 
@@ -233,6 +234,29 @@ UNSAAC-algoritmos-avanzados/
 │       ├── figuras/                            # Escudo UNSAAC y gráficos del informe
 │       └── secciones/                          # Secciones modulares del informe (00 a 07)
 │
+├── lab_09/                                     # Laboratorio 09: Algoritmos de compresión sin pérdida
+│   ├── Guia 09.pdf                             # Guía oficial del laboratorio
+│   ├── compilar_informe.bat / modo_en_vivo.bat # Compilación automática y continua del informe
+│   ├── README.md / AREA_DE_REVISION.md         # Documentación técnica y distribución por ramas de Lab 09
+│   ├── colab/
+│   │   └── grupo 5 guia 09.ipynb               # Cuaderno autónomo de 58 celdas sin %%writefile, SVG y HTML inline
+│   ├── python/                                 # Biblioteca CMP9 y suite modular en Python 3.11+
+│   │   ├── compression.py                      # Interfaz Compressor, Huffman canónico, RLE y LZ77 (formato CMP9)
+│   │   ├── cli.py / ejercicios_resueltos.py    # CLI con verificación SHA-256 y 3 ejercicios resueltos
+│   │   ├── case_generator.py                   # Corpus determinista de 9 archivos (CC0, incluye PNG zlib)
+│   │   ├── test_compression.py                 # Suite de 24 pruebas unitarias (cubre los 14 casos mínimos)
+│   │   ├── experiments.py / visualize.py       # Mediciones núcleo (10 rep.), E2E disco, tracemalloc y trazas paso a paso
+│   │   ├── verify_results.py                   # Auditoría estricta de los 7 CSV y 6 figuras PNG
+│   │   ├── render_report.py / build_notebook.py# Generador unificado de LaTeX y cuaderno Colab autónomo
+│   │   ├── datasets/                           # 9 archivos de prueba + PROCEDENCIA_Y_LICENCIAS.md
+│   │   ├── figures/                            # 6 gráficos PNG (2 didácticos en paisaje + 4 experimentales)
+│   │   └── results/                            # 7 CSV de resultados experimentales y auditoría
+│   └── latex/                                  # Informe académico formal en LaTeX (APA 7, 16 páginas)
+│       ├── main.tex / main.pdf                 # Documento maestro y PDF compilado
+│       ├── compilar.py / compilar.bat          # Validación, renderizado y compilación con pdflatex
+│       ├── figuras/                            # Escudo UNSAAC y 6 figuras sincronizadas
+│       └── secciones/                          # Secciones modulares del informe (00 a 06)
+│
 ├── .gitignore                                  # Exclusión de temporales y compilados
 ├── requirements.txt                            # Dependencias necesarias
 └── README.md                                   # Documentación principal del repositorio
@@ -357,9 +381,28 @@ python latex/compilar.py
 | Quispe Rimachi, Romario | 164257 | `RamaRomario` | Escenarios A/B/C, 10 CSV, 3 figuras, auditoría y sección 04 |
 | Yaranga Achahui, Aldo | 103179 | `ramaAldo` | Informe LaTeX APA 7 (20 páginas), cuaderno Colab, `build_notebook.py`, `render_report.py` y conclusiones |
 
+### Laboratorio 09: Algoritmos de compresión sin pérdida
+```bash
+cd lab_09
+python python/ejercicios_resueltos.py
+python python/test_compression.py
+python python/experiments.py
+python python/verify_results.py
+python latex/compilar.py
+```
+* **Cuaderno interactivo oficial:** Abrir `lab_09/colab/grupo 5 guia 09.ipynb` en Google Colab o JupyterLab (58 celdas autónomas, sin `%%writefile`, con árbol/trazas SVG, tablas HTML y descarga ZIP).
+* **Compilar informe PDF:** Doble clic en `lab_09/compilar_informe.bat` o `lab_09/modo_en_vivo.bat`.
+
+| Integrante | Código | Rama Git | Módulo asignado |
+| :--- | :---: | :---: | :--- |
+| Choquenaira Quispe, Noe Franklin | 133962 | `ramaFranki` | Biblioteca central `compression.py` (`CMP9`), `cli.py`, resueltos y secciones 01 y 03 |
+| Porroa Sivana, Yeni Ruth | 120893 | `ramaYeni` | Corpus determinista CC0 (`case_generator.py`, `datasets/`), 24 pruebas (`test_compression.py`) y secciones 02 y 05 |
+| Quispe Rimachi, Romario | 164257 | `RamaRomario` | Experimentos (`experiments.py`), visualización didáctica (`visualize.py`), auditoría (`verify_results.py`), 7 CSV, 6 PNG y sección 04 |
+| Yaranga Achahui, Aldo | 103179 | `ramaAldo` | `render_report.py`, `build_notebook.py`, cuaderno Colab, informe APA 7 (`main.tex`/`main.pdf`), conclusiones y documentación |
+
 ---
 
-## 🔬 Aspectos Teóricos Clave Evaluados en Lab 04 a Lab 08
+## 🔬 Aspectos Teóricos Clave Evaluados en Lab 04 a Lab 09
 
 ### 1. Montículos de Fibonacci y Análisis Amortizado (Lab 04)
 * **Función de Potencial Contable:** Definida como $\Phi(H) = t(H) + 2m(H)$, donde $t(H)$ es el número de árboles en la lista de raíces y $m(H)$ la cantidad de nodos internos marcados.
@@ -389,3 +432,9 @@ python latex/compilar.py
 * **Lemas de cancelación y del signo opuesto:** $\omega_{dN}^{dk} = \omega_N^{k}$ y $\omega_N^{k+N/2} = -\omega_N^{k}$ permiten la recursión de Cooley–Tukey y la versión iterativa *in-place* con permutación por inversión de bits (cada mariposa: 2 productos y 2 sumas/restas).
 * **NTT exacta en $\mathbb{F}_p$:** Con $p = 998244353 = 119\cdot 2^{23}+1$ y generador 3 existe una raíz primitiva de orden $N$ para todo $N \mid 2^{23}$; la NTT entrega residuos exactos sin error de redondeo, y la reconstrucción entera con signo exige $p > 2M$ (o CRT con varios módulos).
 * **Límite numérico de la FFT compleja:** El error antes de redondear crece con $N$ y con la magnitud de los coeficientes; el primer fallo de redondeo y las discrepancias por saturación de la mantisa IEEE 754 se documentan en `results/primer_fallo_fft.csv` y `results/discrepancias.csv`.
+
+### 6. Compresión sin pérdida: Huffman canónico, RLE y LZ77 (Lab 09)
+* **Tamaño real frente a flujo teórico:** Todo flujo autónomo `CMP9` contabiliza $S_c = S_{\text{encabezado}} + S_{\text{metadatos}} + S_{\text{datos}}$; en entradas cortas (`03_pocos_bytes.bin`, $16$ B), aunque $H=L=3.50$ bits/símbolo ($7$ B de datos), los $41$ B de tabla canónica y cabecera elevan el total a $48$ B ($-200\%$).
+* **Cota de Shannon y reconstrucción canónica:** En todo el corpus se cumplió $H(X) \le L < H(X)+1$, alcanzando $\eta = 99.16\%$ en texto español ($H = 4.4170$, $L = 4.4543$) y $\eta = 99.58\%$ en patrones repetitivos mediante pares ordenados $(\text{símbolo}, \ell_i)$ sin serializar el árbol.
+* **Redundancia estructural y complejidad:** RLE binario comprimió $32\,768$ B homogéneos a $21$ B ($99.94\%$ de ahorro), pero expandió texto heterogéneo a $107\,373$ B; LZ77 ($W=4096$, $\text{max\_match}=18$) logró $85.75\%$ de ahorro en texto español y $87.87\%$ en registros repetitivos, descomprimiendo en $7.2$~ms frente a $58.1$~ms de Huffman en Python puro.
+* **Límite entrópico y medición E2E:** En entradas uniformes, pseudoaleatorias y PNG DEFLATE ($H \approx 7.99$ bits/byte), ningún compresor logró ahorro, mientras la lectura/escritura en disco dominó la latencia de archivos rápidos como RLE sobre símbolo único.
