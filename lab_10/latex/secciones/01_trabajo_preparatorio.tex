@@ -1,0 +1,64 @@
+% !TEX root = ../main.tex
+\section{Trabajo preparatorio y marco teórico}
+
+\subsection{Algoritmo extendido de Euclides, inversos y exponenciación binaria}
+En aritmética modular no existe una división directa; dividir por $a$ módulo $m$ equivale a multiplicar por su inverso multiplicativo. Para hallarlo, dados dos enteros $a$ y $b$ no simultáneamente nulos, el algoritmo extendido de Euclides obtiene el máximo común divisor $g = \gcd(a, b) \ge 0$ junto con los coeficientes de Bézout $(x, y) \in \mathbb{Z}^2$ que cumplen:
+\begin{equation}
+a x + b y = g = \gcd(a, b).
+\end{equation}
+De esta identidad se sigue que $a$ posee inverso multiplicativo módulo $m > 1$ si y solo si existe coprimalidad modular ($\gcd(a, m) = 1$). En tal caso, $ax + my = 1$ implica que $a^{-1} \equiv x \bmod m \in \{0, \dots, m-1\}$, calculado en $\mathcal{O}(\log \min(|a|, m))$ divisiones. En cuanto al cálculo de potencias, evaluar $m^e \bmod n$ multiplicando $m$ de forma iterativa tendría costo exponencial respecto a la longitud en bits de $e$; la exponenciación modular binaria (\emph{square-and-multiply}) resuelve este cuello de botella recorriendo los bits de $e$ y reduciendo módulo $n$ en cada paso. Así mantiene los productos intermedios acotados por $n^2$ y logra complejidad logarítmica de $\mathcal{O}(\log e)$ operaciones modulares, con $\lfloor \log_2 e \rfloor$ elevaciones al cuadrado y una multiplicación adicional por cada bit en $1$ de $e$.
+
+\subsection{Euler (\texorpdfstring{$\varphi$}{phi}), Carmichael (\texorpdfstring{$\lambda$}{lambda}) y RSA mediante TCR}
+Cuando el módulo $n = pq$ se forma con dos primos distintos $p \neq q$, el grupo multiplicativo $(\mathbb{Z}/n\mathbb{Z})^*$ tiene orden igual a la función totiente de Euler $\varphi(n) = (p-1)(q-1)$. Sin embargo, $\varphi(n)$ suele ser un múltiplo estricto del exponente mínimo que devuelve cualquier elemento coprimo a $1$; ese orden universal ajustado lo describe la función de Carmichael:
+\begin{equation}
+\lambda(n) = \operatorname{mcm}(p - 1, q - 1) = \frac{(p-1)(q-1)}{\gcd(p-1, q-1)}.
+\end{equation}
+Para poder invertir la función pública, el exponente $e$ debe satisfacer coprimalidad modular con $\lambda(n)$, es decir, $\gcd(e, \lambda(n)) = 1$. Solo entonces existe su inverso multiplicativo $d \equiv e^{-1} \pmod{\lambda(n)}$, lo que asegura $m^{ed} \equiv m \pmod n$ para todo $0 \le m < n$. En RSA de libro, cifrar y descifrar de manera directa requieren $c = m^e \bmod n$ y $m = c^d \bmod n$. Como $d$ suele ser grande, el descifrado directo resulta costoso; aprovechando que $\gcd(p, q) = 1$, la descomposición vía TCR y Garner divide el problema en dos módulos de la mitad de bits precalculando $d_p = d \bmod (p-1)$, $d_q = d \bmod (q-1)$ y $q_{\text{inv}} = q^{-1} \bmod p$:
+\begin{equation}
+m_p = c^{d_p} \bmod p, \quad m_q = c^{d_q} \bmod q, \quad h = \bigl(q_{\text{inv}}(m_p - m_q)\bigr) \bmod p, \quad m = (m_q + h \cdot q) \bmod n.
+\end{equation}
+Esta formulación evita operar con exponentes completos sobre $n$ y reconstruye $m$ con aritmética ligera módulo $p$.
+
+\subsection{Campos finitos \texorpdfstring{$\mathbb{F}_p$}{Fp} y curvas elípticas en forma corta de Weierstrass}
+Para un primo $p > 3$, el conjunto $\mathbb{F}_p = \{0, 1, \dots, p-1\}$ con suma y producto módulo $p$ constituye un campo finito en el que todo elemento $u \not\equiv 0 \pmod p$ posee un inverso multiplicativo único $u^{-1} \bmod p$, evitando divisores de cero. Sobre $\mathbb{F}_p$, una curva elíptica en forma corta de Weierstrass se define mediante:
+\begin{equation}
+E : y^2 \equiv x^3 + ax + b \pmod p, \qquad \Delta = 4a^3 + 27b^2 \not\equiv 0 \pmod p.
+\end{equation}
+La condición $\Delta \not\equiv 0 \pmod p$ descarta cúspides y autointersecciones, garantizando rectas tangentes bien definidas en todo punto. Al unir los puntos afines $E(\mathbb{F}_p)$ con el punto al infinito $\mathcal{O}$ como identidad aditiva, se obtiene un grupo abeliano: para cada $P=(x_1, y_1)$, su inverso es $-P = (x_1, (-y_1) \bmod p)$ y verifica $P + (-P) = \mathcal{O}$. Cuando $P, Q \neq \mathcal{O}$ y $Q \neq -P$, la regla geométrica de la cuerda y la tangente produce $R = P + Q = (x_3, y_3)$ usando un inverso modular para la pendiente $\lambda$:
+\begin{equation}
+\lambda = \begin{cases}
+(y_2 - y_1)(x_2 - x_1)^{-1} \bmod p, & \text{si } P \neq Q,\\[2pt]
+(3x_1^2 + a)(2y_1)^{-1} \bmod p, & \text{si } P = Q,
+\end{cases}
+\qquad
+\begin{aligned}
+x_3 &\equiv \lambda^2 - x_1 - x_2 \pmod p,\\
+y_3 &\equiv \lambda(x_1 - x_3) - y_1 \pmod p.
+\end{aligned}
+\end{equation}
+Al igual que en la potenciación modular, la multiplicación escalar $Q = kP$ aplica el esquema binario de doble y suma con complejidad logarítmica de $\mathcal{O}(\log |k|)$ operaciones de grupo. El proceso inverso —hallar $k$ conociendo $P$ y $Q$— define el problema del logaritmo discreto elíptico (ECDLP), base de la seguridad en ECC.
+
+\subsection{Cifrado, firma, acuerdo de claves, OAEP, PSS y el nonce en ECDSA}
+Aunque estas primitivas comparten fundamentos algebraicos, cumplen propósitos distintos: el \emph{cifrado} garantiza confidencialidad (por lo general encapsulando una clave simétrica de sesión), la \emph{firma digital} respalda autenticidad e integridad sobre un resumen criptográfico y el \emph{acuerdo de claves} deriva un secreto común entre dos extremos. El RSA de libro resulta inadecuado en la práctica porque es determinista (textos iguales producen cifrados idénticos) y sufre maleabilidad algebraica ($c_1 c_2 \equiv (m_1 m_2)^e \pmod n$). Para cerrarle paso a esos ataques, el estándar PKCS \#1 v2.2 exige rellenos aleatorizados: \textbf{RSAES-OAEP} introduce una semilla aleatoria y máscaras MGF1-SHA256 para alcanzar seguridad IND-CCA2 en cifrado, mientras \textbf{RSASSA-PSS} incorpora una sal aleatoria sobre el resumen antes de firmar.
+
+En curvas elípticas, \textbf{ECDH} permite que dos pares lleguen al mismo punto $a(bG) = b(aG) = abG$; su coordenada compartida debe pasar por una función de derivación de claves (\textbf{HKDF}) para obtener material simétrico uniforme, y las claves públicas deben autenticarse para evitar un ataque de intermediario. En el caso de las firmas, \textbf{ECDSA} firma un resumen $z$ sobre un subgrupo de orden primo $n$ eligiendo un \emph{nonce} efímero, secreto e irrepetible $k \in \{1, \dots, n-1\}$, de modo que $r = x(kG) \bmod n$ y $s = k^{-1}(z + rd) \bmod n$. Reutilizar el mismo $k$ en dos firmas $(r, s_1)$ y $(r, s_2)$ sobre resúmenes $z_1 \neq z_2$ convierte la ecuación en un sistema lineal que revela de inmediato la clave privada:
+\begin{equation}
+k \equiv (z_1 - z_2)(s_1 - s_2)^{-1} \pmod n, \qquad d \equiv r^{-1}(s_1 k - z_1) \pmod n.
+\end{equation}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Delimitación entre el alcance educativo del laboratorio y los requisitos criptográficos en producción}
+\label{tab:alcance_seguridad}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Criterio técnico & Entorno educativo (\texttt{public\_key\_lab.py}) & Entorno en producción (\texttt{cryptography}) \\
+\midrule
+Parámetros y espacio de claves & Enteros reducidos ($p=11$, $q=17$) y campos finitos pequeños ($\mathbb{F}_{17}$, $\mathbb{F}_{97}$) para trazabilidad manual. & Claves RSA-2048+ y curvas estándar auditadas como NIST P-256 (\texttt{SECP256R1}). \\
+Modelo de ejecución y canales laterales & Aritmética directa en Python puro sin garantías de tiempo constante frente a fugas temporales. & Rutinas nativas en C endurecidas con ejecución en tiempo constante contra canales laterales. \\
+Esquemas, rellenos y entropía & RSA de libro determinista y \emph{nonce} $k$ explícito para análisis algebraico y depuración paso a paso. & RSAES-OAEP, RSASSA-PSS, ECDH+HKDF y ECDSA con entropía criptográfica del sistema operativo. \\
+Propósito y restricción de despliegue & Validación didáctica, pruebas de invariantes matemáticos y docencia; nunca proteger datos reales. & Única alternativa válida para confidencialidad, integridad y autenticación en sistemas reales. \\
+\bottomrule
+\end{tabularx}
+\end{table}

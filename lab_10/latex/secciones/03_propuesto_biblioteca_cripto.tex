@@ -1,0 +1,85 @@
+% !TEX root = ../main.tex
+\section{Ejercicio propuesto 1: biblioteca educativa validada y esquemas modernos}
+
+\subsection{Interfaces de \texttt{public\_key\_lab.py} y validaciones algebraicas}
+Con el propósito de transparentar la matemática subyacente sin sacrificar rigor en las precondiciones, el módulo \path{python/public_key_lab.py} implementa las $11$ interfaces obligatorias especificadas en la Sección 5 de la guía (Tabla~\ref{tab:interfaces_lab10}). La biblioteca reúne la generación educativa de claves RSA, la exponenciación modular, el descifrado acelerado mediante el Teorema Chino del Resto (TCR), la aritmética de puntos sobre curvas elípticas en forma corta de Weierstrass, el cálculo de orden de un punto, trazas opcionales paso a paso (exponenciación binaria y doble y suma) y una simulación didáctica de acuerdo ECDH junto con firma y verificación ECDSA sobre cuerpos finitos pequeños.
+
+\begin{table}[htbp]\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Especificación de las 11 interfaces mínimas implementadas en \texttt{public\_key\_lab.py}}\label{tab:interfaces_lab10}
+\begin{tabularx}{\textwidth}{@{}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}X@{}}\toprule
+Interfaz & Propósito algebraico & Precondiciones y validaciones \\ \midrule
+\texttt{egcd(a, b)} & Calcula $(g, x, y)$ con $g = \gcd(a, b)$ y $ax + by = g$. & Acepta enteros (excluye \texttt{bool}) y garantiza $g \ge 0$. \\
+\texttt{inverse\_mod(a, modulus)} & Retorna $a^{-1} \bmod m$ en $\{0, \dots, m-1\}$. & Exige $m > 1$ y $\gcd(a, m) = 1$; lanza \texttt{ValueError} si no existe inverso. \\
+\texttt{generate\_rsa\_keypair(p, q, e)} & Genera $((n, e), (n, d, p, q))$ con $d \equiv e^{-1} \pmod{\lambda(n)}$. & Valida $p \neq q$, primalidad de $p, q$, $e > 1$ y $\gcd(e, \lambda(n)) = 1$. \\
+\texttt{rsa\_encrypt\_int(m, public\_key)} & Evalúa $c = m^e \bmod n$ mediante exponenciación modular. & Verifica entero $0 \le m < n$ y clave válida $(n, e)$. \\
+\texttt{rsa\_decrypt\_int(c, private\_key)} & Evalúa el descifrado directo $m = c^d \bmod n$. & Verifica entero $0 \le c < n$ y clave privada $(n, d, p, q)$. \\
+\texttt{rsa\_decrypt\_crt(c, private\_key)} & Acelera $c^d \bmod n$ vía TCR ($d_p, d_q, q_{\text{inv}}$ y Garner). & Verifica $0 \le c < n$, $p \neq q$ y coprimalidad modular. \\
+\texttt{is\_on\_curve(P, a, b, p)} & Comprueba pertenencia de $P$ a $E(\mathbb{F}_p) \cup \{\mathcal{O}\}$. & Rechaza $p \le 3$ no primo y curvas singulares ($4a^3 + 27b^2 \equiv 0 \pmod p$). \\
+\texttt{point\_neg(P, p)} & Retorna $\mathcal{O}$ (\texttt{None}) o $-P = (x, (-y) \bmod p)$. & Exige $p > 3$ y coordenadas normalizadas en $\{0, \dots, p-1\}$. \\
+\texttt{point\_add(P, Q, a, p)} & Suma o duplica puntos en $E(\mathbb{F}_p) \cup \{\mathcal{O}\}$. & Maneja identidad $\mathcal{O}$, inversos ($y_1 + y_2 \equiv 0$) y tangente vertical ($y_1 \equiv 0$). \\
+\texttt{scalar\_mult(k, P, a, p)} & Calcula $kP$ mediante doble y suma en $\mathcal{O}(\log |k|)$. & Soporta $k = 0$ ($\mathcal{O}$) y $k < 0$ ($|k|(-P)$); rechaza $k$ no entero. \\
+\texttt{point\_order(P, a, p, limit=None)} & Determina el menor $r \ge 1$ tal que $rP = \mathcal{O}$. & Retorna $1$ para $\mathcal{O}$; valida pertenencia y cota positiva \texttt{limit}. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+Un aspecto crítico en el diseño de primitivas algebraicas es impedir que entradas degeneradas corrompan silenciosamente la ley de grupo. Por ello, cada operación sobre curvas elípticas comprueba primero que el módulo $p > 3$ sea primo y que la curva no sea singular ($4a^3 + 27b^2 \not\equiv 0 \pmod p$), condición indispensable para garantizar rectas tangentes bien definidas en todo punto. El elemento neutro $\mathcal{O}$ se representa de manera unívoca mediante \texttt{None}, mientras que cualquier punto afín se normaliza como tupla entera $(x, y) \in \{0, \dots, p-1\}^2$, excluyendo explícitamente booleanos (que en Python heredan de \texttt{int}), tuplas mal formadas o coordenadas ajenas a la ecuación de Weierstrass. Sobre estas invariantes se valida la clausura del grupo en $E_{17}: y^2 \equiv x^3 + 2x + 2 \pmod{17}$ y $E_{97}: y^2 \equiv x^3 + 2x + 3 \pmod{97}$, se reproduce en ejecución el subgrupo cíclico de orden $n = 5$ generado por $G = (3, 6) \in E_{97}$ ($2G, 3G, 4G$ y $5G = \mathcal{O}$) y se verifica la firma del caso ECDSA trabajado en clase ($d = 3$, $z = 4$, $k = 4$).
+
+\subsection{Esquemas modernos en \texttt{modern\_crypto.py} e interfaz \texttt{cli.py}}
+Dado que la aritmética didáctica en Python puro no ejecuta en tiempo constante ni incorpora contramedidas frente a ataques por canal lateral, el módulo \path{python/modern_crypto.py} traza una frontera clara y delega todas las primitivas de producción en la biblioteca \texttt{cryptography} (respaldada por OpenSSL en C/Rust), evitando implementar manualmente esquemas de relleno o generación de \emph{nonces}. Para RSA-2048 ($e = 65537$), el módulo encapsula la generación de pares de claves, el cifrado y descifrado de claves simétricas aleatorias de $32$ bytes con \texttt{RSAES-OAEP} (MGF1-SHA256 y SHA-256), así como la firma y verificación mediante \texttt{RSASSA-PSS} (\texttt{PSS.MAX\_LENGTH}, SHA-256). En paralelo, sobre la curva estándar \texttt{SECP256R1} (NIST P-256) ofrece generación de claves, intercambio \texttt{ECDH} acoplado a derivación \texttt{HKDF} (SHA-256, salida de $32$ bytes) y firma/verificación \texttt{ECDSA} (SHA-256), además de utilidades para inspeccionar los tamaños reales en codificación SPKI/DER, formato PEM y formato ANSI X9.62 sin comprimir, garantizando el rechazo controlado ante mensajes alterados, firmas corruptas o claves públicas maliciosas.
+
+Como punto de entrada reproducible para ambas capas, \path{python/cli.py} expone subcomandos independientes que permiten auditar tanto la vertiente formativa (generación y comprobación RSA/TCR, evaluación de puntos y trazas de multiplicación escalar en $\mathbb{F}_{17}$ y $\mathbb{F}_{97}$, orden de $G=(3,6)$ y ejemplo ECDSA pequeño) como los flujos modernos de \path{python/modern_crypto.py} (encapsulación RSA-OAEP de $32$ bytes, firma/verificación RSA-PSS, acuerdo ECDH+HKDF y firma/verificación ECDSA P-256). Cada salida en consola acompaña los resultados con advertencias explícitas que delimitan el alcance docente frente al uso en entornos reales.
+
+\subsection{Suite de pruebas automatizadas (\texttt{unittest})}
+Para asegurar que las invariantes algebraicas y las condiciones de rechazo se mantengan estables ante cualquier cambio, la suite automatizada en \texttt{unittest} cubre de forma íntegra los $12$ casos mínimos exigidos en la Sección 16 de la guía:
+\begin{enumerate}
+    \setlength{\itemsep}{0.15em}
+    \item rechazo de $p = q$ (y de factores no primos) en la generación de claves RSA;
+    \item rechazo de exponente público $e$ no coprimo con $\lambda(n)$;
+    \item cifrado y descifrado válidos para los límites $m \in \{0, 1, n-1\}$ junto con rechazo de enteros negativos o $m \ge n$;
+    \item equivalencia exhaustiva entre descifrado directo y descifrado CRT para todos los mensajes $0 \le m < n$ en el ejemplo pequeño ($n = 187$);
+    \item comportamiento del punto al infinito $\mathcal{O}$ (\texttt{None}) como elemento neutro y resultado de inversos y tangente vertical;
+    \item rechazo explícito de puntos fuera de la curva y de curvas singulares ($4a^3 + 27b^2 \equiv 0 \pmod p$);
+    \item verificación de identidades y operaciones concretas $P + \mathcal{O}$, $P + (-P)$, $2P$, $3P$ y $0P$;
+    \item consistencia de la multiplicación escalar con escalares negativos y escalares superiores al orden del punto;
+    \item comprobación de clausura, asociatividad muestreada y conmutatividad en la totalidad de puntos de las curvas educativas ($\mathbb{F}_{17}$ y $\mathbb{F}_{97}$);
+    \item acuerdo ECDH con dos pares de claves independientes verificando igualdad de secreto compartido y clave derivada HKDF;
+    \item fallo obligatorio de verificación ante mensajes o firmas alterados bit a bit en RSA-PSS y ECDSA;
+    \item rechazo controlado de entradas públicas ECC inválidas (codificaciones corruptas o puntos fuera de curva) mediante la biblioteca \texttt{cryptography}.
+\end{enumerate}
+
+\subsection{Visualizaciones didácticas paso a paso}
+Con el fin de facilitar la lectura de tablas de bits, coordenadas discretas y transiciones intermedias sin comprimir las anotaciones, las láminas didácticas producidas en \path{python/figures/} se ubican al cierre de esta sección en páginas horizontales A4 independientes. La Figura~\ref{fig:didactica_13p} desglosa la secuencia binaria de doble y suma para $13P$ y la contrasta con las $12$ adiciones requeridas por la suma repetida; por su parte, la Figura~\ref{fig:didactica_curvas_ecdsa} cartografía los conjuntos completos $E(\mathbb{F}_{17})$ y $E(\mathbb{F}_{97})$, resalta el subgrupo cíclico de orden $n = 5$ generado por $G = (3, 6)$ y traza paso a paso la firma y verificación ECDSA.
+
+\clearpage
+\paperwidth=297mm
+\paperheight=210mm
+\pdfpagewidth=297mm
+\pdfpageheight=210mm
+\newgeometry{layoutwidth=297mm, layoutheight=210mm, left=1.0cm, right=1.0cm, top=1.35cm, bottom=1.25cm, headheight=14pt, headsep=0.35cm, footskip=0.6cm}
+\setlength{\headwidth}{\textwidth}
+
+\null\vfill
+\begin{figure}[H]\centering
+\captionsetup{skip=4pt}
+\includegraphics[width=0.99\textwidth,height=0.88\textheight,keepaspectratio]{fig_didactica_13p.png}
+\caption{Traza didáctica paso a paso de $13P$ mediante el algoritmo doble y suma frente a suma repetida sobre curva elíptica.}\label{fig:didactica_13p}
+\end{figure}
+\vfill
+
+\clearpage
+\null\vfill
+\begin{figure}[H]\centering
+\captionsetup{skip=4pt}
+\includegraphics[width=0.99\textwidth,height=0.88\textheight,keepaspectratio]{fig_didactica_curvas_ecdsa.png}
+\caption{Enumeración de puntos sobre $\mathbb{F}_{17}$ y $\mathbb{F}_{97}$, subgrupo generado por $G=(3,6)$ ($n=5$) y traza del ejemplo ECDSA.}\label{fig:didactica_curvas_ecdsa}
+\end{figure}
+\vfill
+
+\clearpage
+\paperwidth=210mm
+\paperheight=297mm
+\pdfpagewidth=210mm
+\pdfpageheight=297mm
+\restoregeometry
+\setlength{\headwidth}{\textwidth}

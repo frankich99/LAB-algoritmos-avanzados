@@ -1,0 +1,52 @@
+\begin{lstlisting}[language=Python,caption={RSA educativo (p=11, q=17, e=7) y descifrado mediante TCR: código ejecutable}]
+def resuelto_1() -> dict:
+    """RSA educativo (p=11, q=17, e=7, m=42) con descifrado directo y TCR."""
+    p, q, e, mensaje = 11, 17, 7, 42
+    lambda_n = math.lcm(p - 1, q - 1)
+    g, x_bezout, _ = egcd(e, lambda_n)
+    assert g == 1 and (e * x_bezout) % lambda_n == 1
+    assert inverse_mod(e, lambda_n) == 23
+
+    public_key, private_key = generate_rsa_keypair(p, q, e)
+    assert public_key == (187, 7)
+    assert private_key == (187, 23, 11, 17)
+
+    c = rsa_encrypt_int(mensaje, public_key)
+    m = rsa_decrypt_int(c, private_key)
+    crt = rsa_decrypt_crt(c, private_key)
+    assert c == 15
+    assert m == 42
+    assert crt == 42
+    assert m == crt
+
+    n, e_pub = public_key
+    _, d, _, _ = private_key
+    return {
+        "p": p,
+        "q": q,
+        "n": n,
+        "lambda_n": lambda_n,
+        "e": e_pub,
+        "d": d,
+        "mensaje": mensaje,
+        "cifrado": c,
+        "descifrado_directo": m,
+        "descifrado_crt": crt,
+        "coincide_crt": m == crt,
+    }
+\end{lstlisting}
+\noindent\textbf{Resultado de la ejecución:}
+\begin{lstlisting}[style=consolestyle]
+>>> resuelto_1()
+{'p': 11,
+ 'q': 17,
+ 'n': 187,
+ 'lambda_n': 80,
+ 'e': 7,
+ 'd': 23,
+ 'mensaje': 42,
+ 'cifrado': 15,
+ 'descifrado_directo': 42,
+ 'descifrado_crt': 42,
+ 'coincide_crt': True}
+\end{lstlisting}
