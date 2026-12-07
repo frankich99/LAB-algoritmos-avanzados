@@ -1,0 +1,46 @@
+\begin{lstlisting}[language=Python,caption={Grupo de puntos sobre $E(\mathbb{F}_{17})$ y multiplicación escalar: código ejecutable}]
+def resuelto_2() -> dict:
+    """Grupo de puntos sobre E: y^2 = x^3 + 2x + 2 (mod 17) con P=(5, 1)."""
+    a, b, p = 2, 2, 17
+    P = (5, 1)
+    en_curva = is_on_curve(P, a, b, p)
+    assert en_curva
+
+    neg_P = point_neg(P, p)
+    assert neg_P == (5, 16)
+    assert point_add(P, None, a, p, b=b) == P
+
+    doble_P = point_add(P, P, a, p, b=b)
+    triple_P = scalar_mult(3, P, a, p, b=b)
+    P_mas_neg_P = point_add(P, neg_P, a, p, b=b)
+    assert doble_P == (6, 3)
+    assert scalar_mult(2, P, a, p, b=b) == doble_P
+    assert triple_P == (10, 6)
+    assert P_mas_neg_P is None
+
+    orden_P = point_order(P, a, p, b=b)
+    assert scalar_mult(orden_P, P, a, p, b=b) is None
+
+    return {
+        "curva": f"y^2 = x^3 + {a}x + {b} (mod {p})",
+        "P": P,
+        "en_curva": en_curva,
+        "opuesto_P": neg_P,
+        "P_mas_opuesto": P_mas_neg_P,
+        "2P": doble_P,
+        "3P": triple_P,
+        "orden_P": orden_P,
+    }
+\end{lstlisting}
+\noindent\textbf{Resultado de la ejecución:}
+\begin{lstlisting}[style=consolestyle]
+>>> resuelto_2()
+{'curva': 'y^2 = x^3 + 2x + 2 (mod 17)',
+ 'P': (5, 1),
+ 'en_curva': True,
+ 'opuesto_P': (5, 16),
+ 'P_mas_opuesto': None,
+ '2P': (6, 3),
+ '3P': (10, 6),
+ 'orden_P': 19}
+\end{lstlisting}

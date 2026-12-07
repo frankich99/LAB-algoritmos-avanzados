@@ -1,0 +1,110 @@
+\begin{lstlisting}[language=Python,caption={RSA-OAEP, RSA-PSS, ECDH+HKDF y ECDSA con cryptography: código ejecutable}]
+def resuelto_3() -> dict:
+    """RSA-2048 OAEP/PSS y P-256 ECDH+HKDF/ECDSA con cryptography.hazmat."""
+    # Listing 5: RSA-OAEP y RSA-PSS mediante biblioteca
+    private = rsa.generate_private_key(
+        public_exponent=65537,
+        key_size=2048,
+    )
+    public = private.public_key()
+    rsa_message = b"Algoritmos Avanzados"
+
+    ciphertext = public.encrypt(
+        rsa_message,
+        padding.OAEP(
+            mgf=padding.MGF1(algorithm=hashes.SHA256()),
+            algorithm=hashes.SHA256(),
+            label=None,
+        ),
+    )
+    restored = private.decrypt(
+        ciphertext,
+        padding.OAEP(
+            mgf=padding.MGF1(algorithm=hashes.SHA256()),
+            algorithm=hashes.SHA256(),
+            label=None,
+        ),
+    )
+    oaep_ok = restored == rsa_message
+    assert oaep_ok
+
+    rsa_signature = private.sign(
+        rsa_message,
+        padding.PSS(
+            mgf=padding.MGF1(hashes.SHA256()),
+            salt_length=padding.PSS.MAX_LENGTH,
+        ),
+        hashes.SHA256(),
+    )
+    public.verify(
+        rsa_signature,
+        rsa_message,
+        padding.PSS(
+            mgf=padding.MGF1(hashes.SHA256()),
+            salt_length=padding.PSS.MAX_LENGTH,
+        ),
+        hashes.SHA256(),
+    )
+    pss_ok = True
+
+    # Listing 6: ECDH + HKDF y ECDSA mediante biblioteca
+    alice = ec.generate_private_key(ec.SECP256R1())
+    bob = ec.generate_private_key(ec.SECP256R1())
+
+    shared_a = alice.exchange(ec.ECDH(), bob.public_key())
+    shared_b = bob.exchange(ec.ECDH(), alice.public_key())
+    assert shared_a == shared_b
+
+    key_a = HKDF(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=None,
+        info=b"lab10-ecdh",
+    ).derive(shared_a)
+    key_b = HKDF(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=None,
+        info=b"lab10-ecdh",
+    ).derive(shared_b)
+    ecdh_hkdf_ok = (shared_a == shared_b) and (key_a == key_b)
+    assert ecdh_hkdf_ok
+
+    ecdsa_message = b"Firma educativa"
+    ecdsa_signature = alice.sign(ecdsa_message, ec.ECDSA(hashes.SHA256()))
+    alice.public_key().verify(
+        ecdsa_signature,
+        ecdsa_message,
+        ec.ECDSA(hashes.SHA256()),
+    )
+    ecdsa_ok = True
+
+    assert len(ciphertext) == 256
+    assert len(rsa_signature) == 256
+    assert len(key_a) == 32
+
+    return {
+        "oaep_ok": oaep_ok,
+        "pss_ok": pss_ok,
+        "ecdh_hkdf_ok": ecdh_hkdf_ok,
+        "ecdsa_ok": ecdsa_ok,
+        "rsa_oaep_cifrado_bytes": len(ciphertext),
+        "rsa_pss_firma_bytes": len(rsa_signature),
+        "ecdh_secreto_bytes": len(shared_a),
+        "hkdf_clave_bytes": len(key_a),
+        "ecdsa_firma_bytes": len(ecdsa_signature),
+    }
+\end{lstlisting}
+\noindent\textbf{Resultado de la ejecución:}
+\begin{lstlisting}[style=consolestyle]
+>>> resuelto_3()
+{'oaep_ok': True,
+ 'pss_ok': True,
+ 'ecdh_hkdf_ok': True,
+ 'ecdsa_ok': True,
+ 'rsa_oaep_cifrado_bytes': 256,
+ 'rsa_pss_firma_bytes': 256,
+ 'ecdh_secreto_bytes': 32,
+ 'hkdf_clave_bytes': 32,
+ 'ecdsa_firma_bytes': 71}
+\end{lstlisting}

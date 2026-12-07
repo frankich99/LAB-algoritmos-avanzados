@@ -1,0 +1,16 @@
+% !TEX root = ../main.tex
+\section{Ejercicios resueltos}
+Los tres ejercicios de la Sección 8 de la guía se implementaron con aserciones automáticas que comprueban cada invariante matemático; tanto los fragmentos de código como las salidas de consola mostradas a continuación provienen directamente de la ejecución verificada de los scripts.
+
+\subsection{Resuelto 1: RSA educativo y descifrado mediante TCR}
+Tomando los primos $p = 11$ y $q = 17$ junto con el exponente público $e = 7$, se obtiene $n = 187$, $\lambda(n) = \operatorname{mcm}(10, 16) = 80$ y el inverso multiplicativo $d = 23$ ($7 \cdot 23 = 161 \equiv 1 \pmod{80}$). Al cifrar $m = 42$ resulta $c = 15$; tanto el descifrado directo como la descomposición vía TCR y Garner ($d_p = 3$, $d_q = 7$, $q_{\text{inv}} = 2$) recuperan con exactitud $m = 42$ operando sobre residuos más pequeños módulo $p$ y $q$.
+\input{secciones/02_resuelto_1_generado.tex}
+
+\clearpage
+\subsection{Resuelto 2: grupo de puntos sobre \texorpdfstring{$\mathbb{F}_{17}$}{F17}}
+Sobre la curva elíptica no singular $E : y^2 \equiv x^3 + 2x + 2 \pmod{17}$ y el punto base $P = (5, 1)$, la implementación verifica la pertenencia de cada operando a la curva antes de operar en el grupo abeliano. Así se comprueban la identidad $\mathcal{O}$ (\texttt{None}), el inverso aditivo $-P = (5, 16)$ con $P + (-P) = \mathcal{O}$, la duplicación por recta tangente $2P = (6, 3)$ y la multiplicación escalar binaria $3P = (10, 6)$ con complejidad logarítmica $\mathcal{O}(\log k)$.
+\input{secciones/02_resuelto_2_generado.tex}
+
+\subsection{Resuelto 3: RSA-OAEP, RSA-PSS, ECDH y ECDSA mediante biblioteca}
+En lugar de programar manualmente rellenos o generadores de \emph{nonces}, se emplea la biblioteca auditada \texttt{cryptography} para ejecutar los esquemas estándar actuales: cifrado y descifrado RSA-2048 con \texttt{OAEP} (MGF1-SHA256 y SHA-256) frente a la maleabilidad algebraica, firma y verificación \texttt{PSS}, acuerdo de claves \texttt{ECDH} sobre \texttt{SECP256R1} seguido de derivación simétrica \texttt{HKDF} de $32$ bytes, y firma/verificación \texttt{ECDSA} con SHA-256, delimitando con claridad confidencialidad, establecimiento de clave y autenticación.
+\input{secciones/02_resuelto_3_generado.tex}
