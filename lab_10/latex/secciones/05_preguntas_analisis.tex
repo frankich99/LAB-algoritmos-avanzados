@@ -1,0 +1,42 @@
+% !TEX root = ../main.tex
+\section{Respuestas a las preguntas de análisis}
+\begin{enumerate}
+\setlength{\itemsep}{.15em}
+\setlength{\parsep}{0pt}
+
+\item \textbf{¿Por qué $e$ debe ser coprimo con $\lambda(n)$?}
+Para recuperar $m$, RSA exige un exponente privado único $d \equiv e^{-1} \pmod{\lambda(n)}$, calculado con el algoritmo de Euclides extendido. Esa inversión modular solo existe bajo coprimalidad ($\gcd(e,\lambda(n)) = 1$); si comparten factores, el mapeo deja de ser biyectivo y distintos mensajes colisionan. Con $n=187$ ($\lambda(n)=80$) y $e=7$ se obtiene $d=23$, y \texttt{generate\_rsa\_keypair} rechaza cualquier $e$ no coprimo.
+
+\item \textbf{¿Por qué el TCR acelera la operación privada RSA?}
+El TCR divide $c^d \bmod n$ en dos exponenciaciones de la mitad de bits ($d_p \bmod (p-1)$ y $d_q \bmod (q-1)$) y recombina el resultado con la fórmula de Garner. Como la multiplicación escolar tiene complejidad cuadrática, operar sobre $\approx 128$~bits en lugar de $255$ abarata cada producto unas cuatro veces; así, aun con $377$ productos frente a $375$, la mediana baja de $197.40$ a $119.40~\mu$s ($1.65\times$).
+
+\item \textbf{¿Por qué RSA de libro es determinista y por qué eso es problemático?}
+Evaluar $c = m^e \bmod n$ sin relleno aleatorio asigna siempre el mismo cifrado a un mismo $m$. Ese determinismo delata mensajes repetidos, facilita ataques por diccionario en dominios acotados e introduce maleabilidad algebraica ($c_1 c_2 \equiv (m_1 m_2)^e \pmod n$), permitiendo forjar cifrados relacionados sin conocer el texto plano. Por ello, RSA de libro viola tanto IND-CPA como IND-CCA2.
+
+\item \textbf{¿Qué diferencia funcional existe entre OAEP y PSS?}
+Ambos añaden aleatoriedad antes de aplicar la permutación RSA, pero protegen propiedades distintas: \textbf{RSAES-OAEP} cifra claves con relleno probabilístico IND-CCA2 para garantizar confidencialidad, mientras \textbf{RSASSA-PSS} firma resúmenes con sal aleatoria bajo el estándar EUF-CMA para probar autenticidad e integridad. En RSA-2048 con \texttt{cryptography}, OAEP cifró en $0.053$~ms y descifró en $1.316$~ms; PSS firmó en $1.222$~ms y verificó en $0.054$~ms.
+
+\item \textbf{¿Por qué RSA se usa normalmente en cifrado híbrido?}
+La aritmética modular de RSA es órdenes de magnitud más lenta que un cifrador simétrico como AES-GCM y su módulo acota la carga útil: RSA-2048 con OAEP-SHA256 admite como máximo $190$~B y siempre emite bloques de $256$~B. Por eso los protocolos generan una clave simétrica efímera de $32$~B para los datos y usan RSA-OAEP únicamente para encapsularla ($0.053$~ms).
+
+\item \textbf{¿Qué representa el punto al infinito en ECC?}
+El punto al infinito $\mathcal{O}$ —modelado en Python como \texttt{None}— es el punto proyectivo neutro del grupo abeliano de la curva. Geométricamente representa el punto donde convergen todas las rectas verticales del plano afín, lo que cierra la ley de suma al garantizar $P + \mathcal{O} = P$, $P + (-P) = \mathcal{O}$ y el ciclo de orden finito $nG = \mathcal{O}$.
+
+\item \textbf{¿Cuál es la diferencia entre suma de puntos y multiplicación escalar?}
+La suma de puntos (\texttt{point\_add}) combina dos operandos $P+Q$ en una operación elemental del grupo, mientras que la multiplicación escalar (\texttt{scalar\_mult}) acumula $kP$ mediante el método de doble y suma en $\mathcal{O}(\log |k|)$ pasos. Así, en $E(\mathbb{F}_{17})$, hallar $13P=(16,4)$ tomó solo $5$ operaciones frente a $12$ sumas; en $E(\mathbb{F}_{97})$, escalar $k$ de $4$ a $32$~bits subió de $115.10$ a $890.00~\mu$s.
+
+\item \textbf{¿Dónde se utiliza el inverso modular en la suma elíptica?}
+En coordenadas afines sobre $\mathbb{F}_p$, cada división al calcular la pendiente $\lambda$ exige multiplicar por el inverso modular (\texttt{inverse\_mod}): $\lambda=(y_2-y_1)(x_2-x_1)^{-1}\bmod p$ al sumar puntos distintos y $\lambda=(3x_1^2+a)(2y_1)^{-1}\bmod p$ al duplicar. Cuando el denominador es congruente con $0 \pmod p$ (puntos opuestos o tangente vertical), no existe inverso y la suma devuelve $\mathcal{O}$.
+
+\item \textbf{¿Por qué ECDH necesita autenticación y una KDF?}
+ECDH por sí solo acuerda un punto $abG$, pero no autentica a los participantes —quedando expuesto a ataques \emph{man-in-the-middle}— ni entrega en $x(abG)$ una clave estadísticamente uniforme para uso directo. Por ello se autentican las claves efímeras y se aplica \textbf{HKDF-SHA256} para derivar $32$~B uniformes ligados al contexto ($0.111$~ms en P-256).
+
+\item \textbf{¿Por qué reutilizar el nonce de ECDSA compromete la clave privada?}
+Si dos firmas ECDSA reutilizan el mismo nonce $k$, ambas comparten $r = x(kG) \bmod n$ y la protección del logaritmo discreto colapsa a un sistema lineal de dos incógnitas. Al restarlas se despeja $k \equiv (z_1-z_2)(s_1-s_2)^{-1} \bmod n$ y de inmediato la clave privada $d \equiv r^{-1}(s_1 k - z_1) \bmod n$; en $E(\mathbb{F}_{97})$, repetir $k=4$ expuso $d=3$.
+
+\item \textbf{¿Qué diferencias encontró entre las implementaciones educativas y la biblioteca?}
+\texttt{public\_key\_lab.py} prioriza la transparencia matemática en Python puro: opera sobre enteros pequeños, sin rellenos probabilísticos y con ramas dependientes de secretos vulnerables a canales laterales. En contraste, \texttt{cryptography} ejecuta C en tiempo constante para RSA-2048 y P-256, exige OAEP/PSS/HKDF, protege la entropía de nonce en ECDSA y aplica estricta validación X9.62/DER.
+
+\item \textbf{¿Qué conclusiones de rendimiento no pueden interpretarse como conclusiones de seguridad?}
+Que una operación sea más rápida o compacta no equivale a mayor fortaleza. P-256 genera claves en $0.034$ frente a $108.96$~ms y serializa $91$ frente a $294$~B DER (firma de $71$ vs. $256$~B), mientras RSA-PSS verifica en $0.054$ vs. $0.176$~ms solo por usar $e=65537$. La seguridad real depende de GNFS ($\approx 112$~bits) frente a Pollard-$\rho$ ($\approx 128$~bits) y de cumplir IND-CCA2/EUF-CMA.
+\end{enumerate}

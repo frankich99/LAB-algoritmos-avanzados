@@ -1,0 +1,17 @@
+\begin{table}[H]\centering\scriptsize
+\caption{Traza ejecutada de $13P$, subgrupo $\langle G \rangle$ en $\mathbb{F}_{97}$ y verificación ECDSA ($p=97, d=3, z=4, k=4$)}\label{tab:traza_ecdsa}
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}Xc@{}}\toprule
+Bloque & Paso / Caso & Detalle verificado & Estado \\ \midrule
+Traza 13P (F\_17) & Paso 1 (bit=1) & \texttt{antes=None -\textgreater{} despues=(5, 1) (1P)} & OK \\
+Traza 13P (F\_17) & Paso 2 (bit=1) & \texttt{antes=(5, 1) -\textgreater{} despues=(6, 3) (2P)} & OK \\
+Traza 13P (F\_17) & Paso 3 (bit=1) & \texttt{antes=(6, 3) -\textgreater{} despues=(10, 6) (3P)} & OK \\
+Traza 13P (F\_17) & Paso 4 (bit=0) & \texttt{antes=(10, 6) -\textgreater{} despues=(16, 13) (6P)} & OK \\
+Traza 13P (F\_17) & Paso 5 (bit=1) & \texttt{antes=(16, 13) -\textgreater{} despues=(0, 11) (12P)} & OK \\
+Traza 13P (F\_17) & Paso 6 (bit=1) & \texttt{antes=(0, 11) -\textgreater{} despues=(16, 4) (13P)} & OK \\
+Subgrupo \textless{}G\textgreater{} (F\_97) & 2G & \texttt{2*(3, 6) = (80, 10)} & OK \\
+Subgrupo \textless{}G\textgreater{} (F\_97) & 3G & \texttt{3*(3, 6) = (80, 87)} & OK \\
+Subgrupo \textless{}G\textgreater{} (F\_97) & 4G & \texttt{4*(3, 6) = (3, 91)} & OK \\
+Subgrupo \textless{}G\textgreater{} (F\_97) & 5G & \texttt{5*(3, 6) = O (infinito)} & OK \\
+ECDH educativo (F\_97) & d\_A=2, d\_B=3 & \texttt{Q\_A=(80, 10), Q\_B=(80, 87), secreto=(3, 6)} & OK \\
+ECDSA diapositivas (F\_97) & d=3, z=4, k=4 & \texttt{Q=(80, 87), firma=(3, 2), valida=True, z=1-\textgreater{}False, s=1-\textgreater{}False} & OK \\
+\bottomrule\end{tabularx}\end{table}
