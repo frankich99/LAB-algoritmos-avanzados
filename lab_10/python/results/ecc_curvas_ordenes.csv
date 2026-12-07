@@ -1,0 +1,7 @@
+curva,p,a,b,discriminante_mod_p,total_puntos_grupo,punto,orden_punto,clausura_ok,asociatividad_ok
+E(F_17): y^2 = x^3 + 2x + 2,17,2,2,4,19,"(5, 1)",19,True,True
+E(F_17): y^2 = x^3 + 2x + 2,17,2,2,4,19,"(6, 3)",19,True,True
+E(F_17): y^2 = x^3 + 2x + 2,17,2,2,4,19,"(0, 6)",19,True,True
+E(F_97): y^2 = x^3 + 2x + 3,97,2,3,81,100,"(3, 6)",5,True,True
+E(F_97): y^2 = x^3 + 2x + 3,97,2,3,81,100,"(80, 87)",5,True,True
+E(F_97): y^2 = x^3 + 2x + 3,97,2,3,81,100,"(0, 10)",50,True,True

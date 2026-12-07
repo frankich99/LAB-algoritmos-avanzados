@@ -1,0 +1,13 @@
+tipo,etiqueta,operacion,detalle,verificado
+Traza 13P (F_17),Paso 1 (bit=1),inicializar,"antes=None -> despues=(5, 1) (1P)",True
+Traza 13P (F_17),Paso 2 (bit=1),doble,"antes=(5, 1) -> despues=(6, 3) (2P)",True
+Traza 13P (F_17),Paso 3 (bit=1),suma,"antes=(6, 3) -> despues=(10, 6) (3P)",True
+Traza 13P (F_17),Paso 4 (bit=0),doble,"antes=(10, 6) -> despues=(16, 13) (6P)",True
+Traza 13P (F_17),Paso 5 (bit=1),doble,"antes=(16, 13) -> despues=(0, 11) (12P)",True
+Traza 13P (F_17),Paso 6 (bit=1),suma,"antes=(0, 11) -> despues=(16, 4) (13P)",True
+Subgrupo <G> (F_97),2G,scalar_mult,"2*(3, 6) = (80, 10)",True
+Subgrupo <G> (F_97),3G,scalar_mult,"3*(3, 6) = (80, 87)",True
+Subgrupo <G> (F_97),4G,scalar_mult,"4*(3, 6) = (3, 91)",True
+Subgrupo <G> (F_97),5G,scalar_mult,"5*(3, 6) = O (infinito)",True
+ECDH educativo (F_97),"d_A=2, d_B=3",edu_ecdh_exchange,"Q_A=(80, 10), Q_B=(80, 87), secreto=(3, 6)",True
+ECDSA diapositivas (F_97),"d=3, z=4, k=4",sign + verify,"Q=(80, 87), firma=(3, 2), valida=True, z=1->False, s=1->False",True
