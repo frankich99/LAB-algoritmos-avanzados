@@ -53,6 +53,7 @@ Cada laboratorio incluye:
 | **[Lab 07](lab_07/)** | Primalidad, Grupos y Algoritmos Probabilísticos | División de prueba, test de Fermat, Miller–Rabin con conteo de cuadrados modulares, generación de probables primos (16 a 1024 bits) y análisis de testigos/mentirosos | Error de Miller–Rabin: $\le 4^{-r}$ para $r$ bases independientes<br>Números de Carmichael (561, 1105, 1729) engañan a Fermat<br>Suite de 32 pruebas unitarias al 100% |
 | **[Lab 08](lab_08/)** | FFT, Polinomios y Transformadas sobre Campos Finitos | Convolución directa $\Theta(mn)$, FFT recursiva Cooley–Tukey, FFT iterativa con *bit-reversal*, IFFT por conjugación, NTT/INTT modular ($p = 998244353$ y $p = 17$) | Multiplicación de polinomios en $\Theta(N\log N)$<br>NTT exacta en $\mathbb{F}_p$ (sin redondeo); FFT limitada por la mantisa IEEE 754<br>Suite de 21 pruebas unitarias al 100% |
 | **[Lab 09](lab_09/)** | Algoritmos de compresión sin pérdida | Huffman clásico y canónico (formato `CMP9`), RLE binario (`>BH`) y LZ77 con ventana deslizante de 4 KiB | Cota de Shannon: $H(X) \le L < H(X)+1$<br>Eficiencia de $99.16\%$ en texto español; $85.75\%$ de ahorro con LZ77 y $99.94\%$ con RLE en símbolo único<br>Suite de 24 pruebas unitarias (14 casos mínimos) al 100% |
+| **[Lab 10](lab_10/)** | Cifrado de clave pública: RSA y curvas elípticas | RSA educativo con descifrado directo y por TCR, aritmética en curvas de Weierstrass sobre $\mathbb{F}_p$ (suma, doble y suma, orden de puntos), ECDH/ECDSA didácticos y esquemas modernos con `cryptography` (RSA-OAEP, RSA-PSS, ECDH+HKDF, ECDSA P-256) | RSA: $m \equiv c^{d} \pmod n$; TCR $1.65\times$ más rápido a 255 bits<br>Doble y suma en $O(\log k)$: $13P$ en 5 pasos frente a 12<br>P-256 (~128 bits) vs. RSA-2048 (~112 bits): clave pública DER de 91 B frente a 294 B<br>Suite de 15 pruebas unitarias al 100% |
 
 ---
 
@@ -257,6 +258,28 @@ UNSAAC-algoritmos-avanzados/
 │       ├── figuras/                            # Escudo UNSAAC y 6 figuras sincronizadas
 │       └── secciones/                          # Secciones modulares del informe (00 a 06)
 │
+├── lab_10/                                     # Laboratorio 10: Cifrado — RSA y curvas elípticas
+│   ├── Guia 10.pdf                             # Guía oficial del laboratorio
+│   ├── compilar_informe.bat / modo_en_vivo.bat # Compilación automática y continua del informe
+│   ├── README.md / AREA_DE_REVISION.md         # Documentación técnica y distribución por ramas de Lab 10
+│   ├── colab/
+│   │   └── grupo 5 guia 10.ipynb               # Cuaderno autónomo de 53 celdas sin %%writefile, SVG y HTML inline
+│   ├── python/                                 # Biblioteca educativa y esquemas modernos en Python 3.12+
+│   │   ├── public_key_lab.py                   # 11 interfaces: RSA/TCR, curvas de Weierstrass en F_p, orden, ECDH/ECDSA
+│   │   ├── modern_crypto.py                    # RSA-OAEP, RSA-PSS, ECDH+HKDF y ECDSA P-256 con cryptography
+│   │   ├── cli.py / ejercicios_resueltos.py    # CLI (rsa, ecc, slides-ecdsa, modern-rsa, modern-ecc) y 3 resueltos
+│   │   ├── test_public_key_lab.py              # Suite de 15 pruebas unitarias (10 propiedades y 12 casos mínimos)
+│   │   ├── experiments.py / visualize.py       # Mediciones Nivel A y B (30 rep.) y visualizaciones paso a paso
+│   │   ├── verify_results.py                   # Auditoría estricta de los 7 CSV y 6 figuras PNG
+│   │   ├── render_report.py / build_notebook.py# Generador de tablas LaTeX y cuaderno Colab autónomo
+│   │   ├── figures/                            # 6 gráficos PNG (2 didácticos + 4 experimentales)
+│   │   └── results/                            # 7 CSV de resultados experimentales
+│   └── latex/                                  # Informe académico formal en LaTeX (APA 7, 21 páginas)
+│       ├── main.tex / main.pdf                 # Documento maestro y PDF compilado
+│       ├── compilar.py / compilar.bat          # Validación, renderizado y compilación con pdflatex
+│       ├── figuras/                            # Escudo UNSAAC y 6 figuras sincronizadas
+│       └── secciones/                          # Secciones modulares del informe (00 a 06)
+│
 ├── .gitignore                                  # Exclusión de temporales y compilados
 ├── requirements.txt                            # Dependencias necesarias
 └── README.md                                   # Documentación principal del repositorio
@@ -402,7 +425,29 @@ python latex/compilar.py
 
 ---
 
-## 🔬 Aspectos Teóricos Clave Evaluados en Lab 04 a Lab 09
+### Laboratorio 10: Cifrado — RSA y curvas elípticas
+```bash
+cd lab_10
+python python/ejercicios_resueltos.py
+python python/test_public_key_lab.py -v
+python python/experiments.py
+python python/verify_results.py
+python python/cli.py modern-ecc --tamper
+python latex/compilar.py
+```
+* **Cuaderno interactivo oficial:** Abrir `lab_10/colab/grupo 5 guia 10.ipynb` en Google Colab o JupyterLab (53 celdas autónomas, sin `%%writefile` ni `pip`, con 6 gráficos SVG, tablas HTML y descarga ZIP).
+* **Compilar informe PDF:** Doble clic en `lab_10/compilar_informe.bat` o `lab_10/modo_en_vivo.bat`.
+
+| Integrante | Código | Rama Git | Módulo asignado |
+| :--- | :---: | :---: | :--- |
+| Choquenaira Quispe, Noe Franklin | 133962 | `ramaFranki` | Biblioteca educativa `public_key_lab.py`, `modern_crypto.py`, `cli.py`, resueltos y secciones 00, 01 y 03 |
+| Porroa Sivana, Yeni Ruth | 120893 | `ramaYeni` | `visualize.py`, 15 pruebas (`test_public_key_lab.py`), figuras didácticas, tablas ECC y secciones 02 y 05 |
+| Quispe Rimachi, Romario | 164257 | `RamaRomario` | Experimentos Nivel A y B (`experiments.py`), auditoría (`verify_results.py`), 7 CSV, 4 figuras y sección 04 |
+| Yaranga Achahui, Aldo | 103179 | `ramaAldo` | `render_report.py`, `build_notebook.py`, cuaderno Colab, informe APA 7 (`main.tex`/`main.pdf`, 21 págs.), conclusiones y documentación |
+
+---
+
+## 🔬 Aspectos Teóricos Clave Evaluados en Lab 04 a Lab 10
 
 ### 1. Montículos de Fibonacci y Análisis Amortizado (Lab 04)
 * **Función de Potencial Contable:** Definida como $\Phi(H) = t(H) + 2m(H)$, donde $t(H)$ es el número de árboles en la lista de raíces y $m(H)$ la cantidad de nodos internos marcados.
@@ -438,3 +483,9 @@ python latex/compilar.py
 * **Cota de Shannon y reconstrucción canónica:** En todo el corpus se cumplió $H(X) \le L < H(X)+1$, alcanzando $\eta = 99.16\%$ en texto español ($H = 4.4170$, $L = 4.4543$) y $\eta = 99.58\%$ en patrones repetitivos mediante pares ordenados $(\text{símbolo}, \ell_i)$ sin serializar el árbol.
 * **Redundancia estructural y complejidad:** RLE binario comprimió $32\,768$ B homogéneos a $21$ B ($99.94\%$ de ahorro), pero expandió texto heterogéneo a $107\,373$ B; LZ77 ($W=4096$, $\text{max\_match}=18$) logró $85.75\%$ de ahorro en texto español y $87.87\%$ en registros repetitivos, descomprimiendo en $7.2$~ms frente a $58.1$~ms de Huffman en Python puro.
 * **Límite entrópico y medición E2E:** En entradas uniformes, pseudoaleatorias y PNG DEFLATE ($H \approx 7.99$ bits/byte), ningún compresor logró ahorro, mientras la lectura/escritura en disco dominó la latencia de archivos rápidos como RLE sobre símbolo único.
+
+### 7. Cifrado de clave pública: RSA y curvas elípticas (Lab 10)
+* **RSA y Teorema Chino del Resto:** Con $n = pq$, $e$ coprimo con $\lambda(n)$ y $d \equiv e^{-1} \pmod{\lambda(n)}$, el descifrado por TCR opera módulo $p$ y $q$ por separado; en el caso de diapositiva ($p=11$, $q=17$, $e=7$) coincidió con el descifrado directo en los $187$ residuos y a $255$ bits aceleró la mediana $1.65\times$ ($119.40$ frente a $197.40~\mu$s).
+* **Grupo de puntos de una curva elíptica:** Sobre $E: y^2 = x^3 + ax + b$ en $\mathbb{F}_p$ (no singular, $4a^3 + 27b^2 \not\equiv 0$), se validaron clausura y asociatividad en $E(\mathbb{F}_{17})$ ($19$ puntos) y $E(\mathbb{F}_{97})$ ($100$ puntos), con $\mathcal{O}$ como neutro.
+* **Doble y suma en $O(\log k)$:** $13P = (16, 4)$ se obtuvo en $5$ pasos frente a $12$ sumas sucesivas, y el costo creció linealmente con los bits del escalar ($115.10$ a $890.00~\mu$s de $4$ a $32$ bits).
+* **Esquemas modernos y seguridad:** Con `cryptography`, P-256 generó claves en $0.034$ ms frente a $108.96$ ms de RSA-2048 y redujo la clave pública DER ($91$ vs. $294$ B) y la firma ($71$ vs. $256$ B); RSA-PSS verificó más rápido ($0.054$ vs. $0.176$ ms). La reutilización del nonce $k$ en ECDSA revela la clave privada, por lo que el código didáctico nunca debe usarse en producción.
