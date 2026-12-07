@@ -1,0 +1,12 @@
+\begin{table}[H]\centering\scriptsize
+\caption{Parámetros de RSA educativo, tiempos medianos (30 rep.) y comparación directo frente a TCR}\label{tab:rsa_educativo}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+Caso & $n$ (bits) & $e$ & Directo med. ($\mu$s) & TCR med. ($\mu$s) & Aceler. & Muls. dir. & Muls. TCR & Exacto \\ \midrule
+Diapositiva (8 bits) & 8 & 7 & 1.80 & 7.60 & 0.24$\times$ & 8 & 10 & Sí \\
+Pequeño (32 bits) & 31 & 65537 & 7.75 & 7.10 & 1.09$\times$ & 40 & 43 & Sí \\
+Medio (64 bits) & 63 & 65537 & 22.00 & 35.05 & 0.63$\times$ & 92 & 90 & Sí \\
+Grande edu. (128 bits) & 127 & 65537 & 61.05 & 53.40 & 1.14$\times$ & 182 & 184 & Sí \\
+Extendido edu. (256 bits) & 255 & 65537 & 197.40 & 119.40 & 1.65$\times$ & 375 & 377 & Sí \\
+\bottomrule\end{tabular}}%
+\end{table}
