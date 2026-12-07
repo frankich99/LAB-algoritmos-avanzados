@@ -1,0 +1,16 @@
+\begin{table}[H]\centering\scriptsize
+\caption{Tiempos en núcleo (mín./med./máx., 30 rep.) y memoria pico (\texttt{tracemalloc}) para RSA-2048 y P-256}\label{tab:comparacion_moderna}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllrrrrrc@{}}\toprule
+Esquema & Operación & Finalidad & Mín. (ms) & Med. (ms) & Máx. (ms) & Pico RAM (KiB) & Rechazo alt. \\ \midrule
+RSA-2048 & RSA KeyGen & Generación de claves & 28.966 & 108.961 & 281.245 & 0.1 & Sí \\
+RSA-2048 & RSA-OAEP Encrypt & Cifrado de clave (32 B) & 0.051 & 0.053 & 0.178 & 0.6 & Sí \\
+RSA-2048 & RSA-OAEP Decrypt & Descifrado de clave (32 B) & 1.149 & 1.316 & 2.080 & 0.4 & Sí \\
+RSA-2048 & RSA-PSS Sign & Firma digital & 1.151 & 1.222 & 2.438 & 0.7 & Sí \\
+RSA-2048 & RSA-PSS Verify & Verificación de firma & 0.054 & 0.054 & 0.065 & 0.5 & Sí \\
+P-256 & EC KeyGen (P-256) & Generación de claves & 0.033 & 0.034 & 0.039 & 0.1 & Sí \\
+P-256 & ECDH + HKDF & Acuerdo de claves (32 B) & 0.106 & 0.111 & 0.158 & 0.3 & Sí \\
+P-256 & ECDSA Sign & Firma digital & 0.052 & 0.053 & 0.082 & 0.4 & Sí \\
+P-256 & ECDSA Verify & Verificación de firma & 0.130 & 0.176 & 0.330 & 0.3 & Sí \\
+\bottomrule\end{tabular}}%
+\end{table}
