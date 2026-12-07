@@ -1,0 +1,10 @@
+esquema,algoritmo,finalidad,parametro,repeticiones,min_ns,median_ns,max_ns,median_ms,peak_memory_bytes,pub_key_der_bytes,artifact_bytes,tamper_rejected,exact_match
+RSA-2048,RSA KeyGen,Generación de claves,"2048 bits, e=65537",30,28966300,108960950,281244800,108.9609,80,294,0,True,True
+RSA-2048,RSA-OAEP Encrypt,Cifrado de clave (32 B),MGF1-SHA256 / SHA-256,30,51400,53400,177700,0.0534,577,294,256,True,True
+RSA-2048,RSA-OAEP Decrypt,Descifrado de clave (32 B),MGF1-SHA256 / SHA-256,30,1149200,1316100,2080500,1.3161,392,294,32,True,True
+RSA-2048,RSA-PSS Sign,Firma digital,"PSS.MAX_LENGTH, SHA-256",30,1150600,1222500,2437800,1.2225,686,294,256,True,True
+RSA-2048,RSA-PSS Verify,Verificación de firma,"PSS.MAX_LENGTH, SHA-256",30,53600,54450,64800,0.0544,461,294,256,True,True
+P-256,EC KeyGen (P-256),Generación de claves,SECP256R1 (256 bits),30,33200,33700,39200,0.0337,128,91,0,True,True
+P-256,ECDH + HKDF,Acuerdo de claves (32 B),SECP256R1 + HKDF-SHA256,30,106300,110550,158300,0.1105,339,91,32,True,True
+P-256,ECDSA Sign,Firma digital,SECP256R1 + SHA-256,30,52200,53200,81500,0.0532,365,91,71,True,True
+P-256,ECDSA Verify,Verificación de firma,SECP256R1 + SHA-256,30,130000,175800,329800,0.1758,261,91,71,True,True

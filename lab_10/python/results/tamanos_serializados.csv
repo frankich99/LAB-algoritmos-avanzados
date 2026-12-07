@@ -1,0 +1,10 @@
+esquema,elemento,bytes,notas
+RSA-2048,Clave pública DER (SPKI),294,"2048 bits, e=65537"
+P-256,Clave pública DER (SPKI),91,SECP256R1 (~3.2x menor)
+RSA-2048,Clave pública PEM (SPKI),451,Codificación Base64 + cabecera
+P-256,Clave pública PEM (SPKI),178,Codificación Base64 + cabecera
+P-256,Punto público X9.62 sin comprimir,65,0x04 || x (32 B) || y (32 B)
+RSA-2048,Cifrado RSA-OAEP (clave 32 B),256,Tamaño fijo igual al módulo (256 B)
+P-256,Secreto ECDH / Clave HKDF,32,Acuerdo de clave simétrica de 256 bits
+RSA-2048,Firma digital RSA-PSS,256,Tamaño fijo de 256 B
+P-256,Firma digital ECDSA (DER),71,ASN.1 DER variable (~70-72 B)

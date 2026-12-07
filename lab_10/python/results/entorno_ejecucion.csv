@@ -1,0 +1,9 @@
+parametro,valor
+python_version,3.12.8
+python_implementation,CPython
+cryptography_version,51.0.0
+os_system,Windows 11
+architecture,AMD64
+processor,"AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD"
+cpu_count,12
+repeticiones,30

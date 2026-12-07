@@ -1,0 +1,50 @@
+% !TEX root = ../main.tex
+\section{Ejercicio propuesto 2: pruebas y comparación experimental}
+
+\subsection{Protocolo de medición y separación por niveles}
+Para obtener tiempos estables y comparables sin ruido de inicialización, el banco experimental sigue el protocolo de la Sección 10 de la guía: cada rutina ejecuta primero $1$ corrida de calentamiento de caché fuera del cronómetro y luego $30$ repeticiones cronometradas con \texttt{perf\_counter\_ns()}, reportando mínimo, mediana y máximo. Dentro del intervalo medido se prohíbe cualquier impresión por consola o escritura en disco, mientras que claves, mensajes y parámetros se construyen con antelación para aislar el costo estricto de la primitiva (generación de claves separada de cifrado, descifrado, acuerdo, firma o verificación). La memoria pico de \emph{heap} en Python se registra aparte mediante \texttt{tracemalloc} en pasadas independientes, evitando que la instrumentación de memoria distorsione la latencia.
+
+\subsection{Nivel A: primitivas educativas RSA/TCR y curvas elípticas}
+En la fase educativa de RSA se evaluaron cinco parejas de primos crecientes, desde el caso clásico de $8$~bits ($p=11, q=17$) hasta módulos de prueba de $255$~bits, comparando el descifrado directo $c^d \bmod n$ frente al Teorema Chino del Resto (TCR) tanto en latencia mediana como en conteo de multiplicaciones modulares (Tabla~\ref{tab:rsa_educativo} y Figura~\ref{fig:rsa_crt}). En los módulos más pequeños el TCR no despega e incluso resulta más lento debido al costo fijo de la recombinación de Garner en Python; sin embargo, conforme crece la longitud de bits, dividir el problema en dos exponenciaciones de mitad de tamaño compensa esa sobrecarga y alcanza una aceleración de $1.65\times$ en $255$~bits.
+
+\input{secciones/04_tab_rsa_educativo.tex}
+
+\begin{figure}[H]\centering
+\makebox[\textwidth][c]{\includegraphics[width=1.03\textwidth]{fig1_rsa_directo_vs_crt.png}}
+\caption{Comparación de latencia mediana y multiplicaciones modulares entre descifrado directo y TCR.}\label{fig:rsa_crt}
+\end{figure}
+
+En el bloque de curvas elípticas educativas se enumeraron íntegramente los puntos de $E(\mathbb{F}_{17}): y^2 \equiv x^3 + 2x + 2 \pmod{17}$ y $E(\mathbb{F}_{97}): y^2 \equiv x^3 + 2x + 3 \pmod{97}$, constatando la no singularidad, la clausura y la asociatividad de la ley de grupo junto con órdenes representativos, en particular $\operatorname{ord}(G)=5$ para $G=(3,6)$ en $\mathbb{F}_{97}$ (Tabla~\ref{tab:ecc_curvas}). La Tabla~\ref{tab:traza_ecdsa} documenta las comprobaciones en código de la traza de $13P$, la simulación ECDH y la reproducción íntegra del ejemplo ECDSA ($p=97, G=(3,6), n=5, d=3, z=4, k=4$), verificando además el rechazo inmediato al perturbar el resumen $z$ o la componente $s$.
+
+\input{secciones/04_tab_ecc_curvas.tex}
+\input{secciones/04_tab_traza_ecdsa.tex}
+
+Para comprobar experimentalmente el costo asintótico del método de doble y suma, la Tabla~\ref{tab:ecc_bits} y la Figura~\ref{fig:ecc_bits} evalúan \texttt{scalar\_mult} sobre $E(\mathbb{F}_{97})$ barriendo escalares de $4$ a $32$~bits. El crecimiento lineal tanto en duplicaciones y sumas de grupo como en latencia mediana (de $115.10$~$\mu$s a $890.00$~$\mu$s, manteniendo un costo casi estable cercano a $28$~$\mu$s por bit) confirma en la práctica la cota $\mathcal{O}(\log_2 k)$.
+
+\input{secciones/04_tab_ecc_bits.tex}
+
+\begin{figure}[H]\centering
+\makebox[\textwidth][c]{\includegraphics[width=1.03\textwidth]{fig2_ecc_escalar_vs_bits.png}}
+\caption{Latencia y cantidad de operaciones de grupo frente a la longitud binaria del escalar $k$.}\label{fig:ecc_bits}
+\end{figure}
+
+\subsection{Nivel B: esquemas modernos con \texttt{cryptography} e interpretación}
+En el nivel de producción se perfilaron $30$ repeticiones sobre \texttt{cryptography} enfrentando RSA-2048 (\texttt{KeyGen}, encapsulación \texttt{OAEP} sobre claves de $32$~bytes y firma \texttt{PSS}) contra la curva NIST P-256 (\texttt{KeyGen}, acuerdo \texttt{ECDH+HKDF} y firma \texttt{ECDSA}). Las Tablas~\ref{tab:comparacion_moderna} y~\ref{tab:tamanos_serializados}, junto con el resumen cuantitativo y las Figuras~\ref{fig:tiempos_modernos} y~\ref{fig:tamanos_serializados}, contrastan las latencias en milisegundos, la memoria pico de \emph{heap} y el peso real de cada artefacto serializado.
+
+\input{secciones/04_tab_comparacion_moderna.tex}
+\input{secciones/04_tab_tamanos_serializados.tex}
+\input{secciones/04_analisis_dinamico.tex}
+
+\begin{figure}[H]\centering
+\makebox[\textwidth][c]{\includegraphics[width=1.03\textwidth]{fig3_tiempos_modernos_rsa_vs_ecc.png}}
+\caption{Comparativa de tiempos medianos (mín.--máx., $30$ rep.) por operación y finalidad entre RSA-2048 y P-256.}\label{fig:tiempos_modernos}
+\end{figure}
+
+\begin{figure}[H]\centering
+\makebox[\textwidth][c]{\includegraphics[width=1.01\textwidth]{fig4_tamanos_serializados.png}}
+\caption{Comparación de tamaños serializados reales (DER, PEM, firma digital y salida de $32$ bytes).}\label{fig:tamanos_serializados}
+\end{figure}
+
+\noindent\textbf{Criterios de interpretación.} Una lectura técnica rigurosa exige distinguir la finalidad criptográfica de cada primitiva antes de comparar cifras. \texttt{RSA-OAEP} encapsula directamente una clave simétrica de $32$~bytes mediante cifrado asimétrico, mientras que \texttt{ECDH+HKDF} deriva un secreto compartido a partir de dos pares de claves; ninguno sustituye al cifrado simétrico autenticado (como AES-GCM) para proteger grandes volúmenes de datos. En cuanto al desempeño, la asimetría operativa se invierte según el esquema: en RSA-2048 la verificación \texttt{PSS} ($0.054$~ms) y el cifrado \texttt{OAEP} ($0.053$~ms) son rápidos gracias al exponente público pequeño ($e=65537$), mientras que firmar ($1.222$~ms) o descifrar ($1.316$~ms) requieren exponenciación con el exponente privado; en P-256 ocurre lo contrario, con firma \texttt{ECDSA} muy ágil ($0.053$~ms) frente a verificación ($0.176$~ms), además de una ventaja abrumadora en generación de claves ($0.034$~ms frente a $108.961$~ms en RSA-2048).
+
+La brecha en huella de transmisión es igualmente determinante para protocolos modernos: la clave pública de P-256 en codificación SPKI/DER ocupa $91$~bytes ($65$~bytes en formato ANSI X9.62 sin comprimir, \texttt{0x04 || x || y}) frente a $294$~bytes en RSA-2048, y sus firmas DER rondan los $71$~bytes frente a los $256$~bytes fijos de RSA-PSS. Esta diferencia responde a su complejidad asintótica subexponencial frente a exponencial: los mejores ataques conocidos contra la factorización entera, liderados por la criba general en cuerpos de números (GNFS), exhiben crecimiento subexponencial y obligan a usar módulos de $2048$~bits para alcanzar $\approx 112$~bits de seguridad clásica; en contraste, sobre curvas elípticas sin debilidades algebraicas especiales solo aplican algoritmos genéricos como Pollard-$\rho$ con costo exponencial $\mathcal{O}(\sqrt{n})$, de modo que una clave de $256$~bits ya ofrece $\approx 128$~bits de seguridad. Por último, los tiempos reportados reflejan las optimizaciones en tiempo constante de OpenSSL en C/ensamblador invocadas desde \texttt{cryptography} (mientras \texttt{tracemalloc} solo observa la memoria pico de \emph{heap} asignada en Python), recordando que una primitiva más veloz o compacta no garantiza por sí sola mayor seguridad si carece de validación estricta de parámetros y ejecución libre de canales laterales.
