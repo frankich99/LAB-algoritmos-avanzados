@@ -9,7 +9,7 @@ Guía oficial: [`Guia 10.pdf`](Guia%2010.pdf). La entrega integra primitivas edu
 ## Estructura
 
 ```text
-labo 10/
+lab_10/
 ├── Guia 10.pdf
 ├── README.md / AREA_DE_REVISION.md / requirements.txt / .gitignore
 ├── compilar_informe.bat / modo_en_vivo.bat
