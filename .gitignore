@@ -35,3 +35,7 @@ ENV/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Archivos pesados y respaldos locales
+*.rar
+*.bak
