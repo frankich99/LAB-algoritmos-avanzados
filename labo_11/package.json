@@ -1,0 +1,9 @@
+{
+  "name": "labo-11-zkp-circom-groth16",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Laboratorio 11 - ZKP, R1CS, QAP, Groth16 y Circom (UNSAAC 2026-II)",
+  "dependencies": {
+    "snarkjs": "^0.7.4"
+  }
+}
