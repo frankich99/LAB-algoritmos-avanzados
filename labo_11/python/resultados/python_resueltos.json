@@ -1,0 +1,114 @@
+{
+  "modulus": 101,
+  "A": [
+    [
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      5,
+      1,
+      1,
+      0
+    ]
+  ],
+  "B": [
+    [
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0
+    ]
+  ],
+  "C": [
+    [
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "r1cs_rows": [
+    {
+      "caso": "Válido (x=3, v1=9, y=17)",
+      "witness": "[1, 3, 9, 17]",
+      "fila0_lhs": 9,
+      "fila0_rhs": 9,
+      "fila0_ok": true,
+      "fila1_lhs": 17,
+      "fila1_rhs": 17,
+      "fila1_ok": true,
+      "valido_global": true
+    },
+    {
+      "caso": "Inválido en fila 0 (v1=8 != 3^2)",
+      "witness": "[1, 3, 8, 16]",
+      "fila0_lhs": 9,
+      "fila0_rhs": 8,
+      "fila0_ok": false,
+      "fila1_lhs": 16,
+      "fila1_rhs": 16,
+      "fila1_ok": true,
+      "valido_global": false
+    },
+    {
+      "caso": "Inválido en fila 1 (4^2+4+5=25 != 17)",
+      "witness": "[1, 4, 16, 17]",
+      "fila0_lhs": 16,
+      "fila0_rhs": 16,
+      "fila0_ok": true,
+      "fila1_lhs": 25,
+      "fila1_rhs": 17,
+      "fila1_ok": false,
+      "valido_global": false
+    }
+  ],
+  "qap_roots": [
+    1,
+    2
+  ],
+  "Z_int": [
+    2,
+    -3,
+    1
+  ],
+  "Z_mod": [
+    2,
+    98,
+    1
+  ],
+  "qap_rows": [
+    {
+      "t": 1,
+      "Z_t_entero": 0,
+      "Z_t_mod_101": 0,
+      "es_raiz": true
+    },
+    {
+      "t": 2,
+      "Z_t_entero": 0,
+      "Z_t_mod_101": 0,
+      "es_raiz": true
+    },
+    {
+      "t": 3,
+      "Z_t_entero": 2,
+      "Z_t_mod_101": 2,
+      "es_raiz": false
+    }
+  ]
+}
