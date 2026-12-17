@@ -1,0 +1,23 @@
+% !TEX root = ../main.tex
+\section{Trabajo preparatorio, marco teórico y metodología}
+
+\subsection{Objetivo y alcance pedagógico}
+
+En esta práctica integradora recorremos el flujo completo de un sistema de pruebas de conocimiento cero (ZKP): partimos de una afirmación algebraica y su \emph{witness}, construimos y validamos manualmente su representación R1CS en Python, verificamos la intuición de raíces del polinomio objetivo $Z(t)$ en QAP y culminamos compilando circuitos en Circom~2 para generar y verificar una prueba Groth16 con \texttt{snarkjs}.
+
+Antes de presentar los resultados dejamos clara una advertencia central que nos guió durante todo el laboratorio: los ejemplos empleados tienen fines estrictamente educativos y \textbf{no} deben trasladarse a entornos de producción. En primer lugar, trabajar módulo $p = 101$ sobre $y = x^2 + x + 5$ permite entender la aritmética modular y las matrices R1CS, pero conocer $y$ hace trivial despejar $x$ por búsqueda o fórmula cuadrática. En segundo lugar, el circuito de dos bits distintos (\texttt{diferentes.circom}) se inspira en la analogía interactiva de dos bolas de distinto color, pero matemáticamente solo prueba que dos números privados están en $\{0, 1\}$ y difieren entre sí; ningún circuito puede garantizar por sí solo que esos bits correspondan a objetos físicos reales. Por último, tanto el archivo \texttt{pot.ptau} como las claves \texttt{.zkey} generadas en el equipo son parámetros de desarrollo sin ceremonia multiparte confiable.
+
+\subsection{Fundamentos conceptuales}
+
+\begin{itemize}
+    \item \textbf{ZKP, afirmación y \emph{witness}:} una prueba de conocimiento cero permite que un \emph{probador} convenza a un \emph{verificador} de que una afirmación es verdadera sin filtrar información adicional sobre el \emph{witness} (los datos privados que respaldan el cálculo). Un protocolo ZKP satisface \emph{completitud} (una afirmación verdadera con witness válido siempre verifica), \emph{solidez} (un probador deshonesto no logra convencer sobre algo falso) y \emph{conocimiento cero} (la prueba no revela el witness).
+    \item \textbf{R1CS (\emph{Rank-1 Constraint System}):} traduce un circuito aritmético sobre un campo finito $\mathbb{F}_p$ en filas de la forma $(\mathbf{A}_i \cdot \mathbf{w})(\mathbf{B}_i \cdot \mathbf{w}) \equiv \mathbf{C}_i \cdot \mathbf{w} \pmod{p}$, donde $\mathbf{w}$ es el vector witness con posiciones fijas (iniciando en la constante $1$). Cada fila comprueba una multiplicación entre combinaciones lineales de señales.
+    \item \textbf{QAP (\emph{Quadratic Arithmetic Program}):} agrupa las $m$ restricciones R1CS en polinomios $A(t), B(t), C(t)$ asociados a puntos $r_1, \dots, r_m$. Definiendo el polinomio objetivo $Z(t) = \prod_{i=1}^{m}(t - r_i)$, todas las restricciones se satisfacen si y solo si $Z(t)$ divide a $A(t)B(t) - C(t)$, es decir, existe un polinomio $H(t)$ tal que $A(t)B(t) - C(t) = H(t)Z(t)$.
+    \item \textbf{Circom~2 y Groth16:} Circom describe circuitos aritméticos y compila las restricciones R1CS junto al generador de witness en WebAssembly. El operador \texttt{<==} asigna valor e impone la restricción; \texttt{===} solo impone igualdad en R1CS; y \texttt{<-{}-} asigna el valor en tiempo de witness sin crear restricción (usarlo sin \texttt{===} abre vulnerabilidades de sub-restricción). Groth16 toma el R1CS y un \emph{Powers of Tau} (\texttt{pot.ptau}) para producir claves del circuito y emitir pruebas no interactivas de tamaño constante verificables mediante emparejamientos bilineales.
+\end{itemize}
+
+\subsection{Metodología experimental y entorno}
+
+Organizamos el repositorio \texttt{labo\_11} en tres carpetas técnicas en español (\texttt{python/}, \texttt{circuitos/} y \texttt{latex/}) más el cuaderno \texttt{colab/}. Todas las verificaciones de R1CS y QAP se automatizaron con pruebas unitarias (\texttt{python/pruebas\_zkp.py}). Para el flujo Circom y Groth16 empleamos \texttt{measure\_command} con \texttt{perf\_counter\_ns} y realizamos cinco repeticiones por cada operación repetible (compilación, cálculo de witness, generación de prueba y verificación), reportando el mínimo, la mediana y el máximo para evitar sesgos por ruido del sistema operativo. La Tabla~\ref{tab:entorno} detalla las versiones exactas del entorno donde obtuvimos todas las mediciones.
+
+\input{secciones/04_tab_entorno.tex}

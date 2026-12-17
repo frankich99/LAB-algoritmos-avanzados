@@ -1,0 +1,17 @@
+% !TEX root = ../main.tex
+\begin{table}[H]
+\centering
+\caption{Verificación fila por fila de tres witnesses en el sistema R1CS de $y = x^2 + x + 5$ módulo $p = 101$.}
+\label{tab:r1cs-witnesses}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{X c c c c c}
+\toprule
+Caso evaluado & Witness $\mathbf{w}$ & Fila 0 & Fila 1 & Resultado & Estado \\
+\midrule
+Válido (x=3, v1=9, y=17) & \texttt{[1, 3, 9, 17]} & $9 = 9$ & $17 = 17$ & \texttt{[True, True]} & Válido \\
+Inválido en fila 0 (v1=8 != 3\textasciicircum{}2) & \texttt{[1, 3, 8, 16]} & $9 \neq 8$ & $16 = 16$ & \texttt{[False, True]} & Inválido \\
+Inválido en fila 1 (4\textasciicircum{}2+4+5=25 != 17) & \texttt{[1, 4, 16, 17]} & $16 = 16$ & $25 \neq 17$ & \texttt{[True, False]} & Inválido \\
+\bottomrule
+\end{tabularx}
+\end{table}
