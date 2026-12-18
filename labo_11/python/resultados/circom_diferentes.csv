@@ -1,0 +1,6 @@
+a,b,archivo_entrada,resultado_esperado,resultado_obtenido,salida_publica,motivo,detalle_error,tiempo_ms
+1,0,diferentes_1_0.json,PASA,PASA,1,"Bits válidos y distintos (delta=1, resultado=1)",Sin error,277.62
+0,1,diferentes_0_1.json,PASA,PASA,1,"Bits válidos y distintos (delta=-1, resultado=1)",Sin error,135.96
+1,1,diferentes_1_1.json,FALLA,FALLA,-,"Bits iguales: delta=0, resultado=0 != 1",Error: Error: Assert Failed. | Error in template Diferentes_0 line: 18,131.02
+0,0,diferentes_0_0.json,FALLA,FALLA,-,"Bits iguales: delta=0, resultado=0 != 1",Error: Error: Assert Failed. | Error in template Diferentes_0 line: 18,117.1
+2,0,diferentes_2_0.json,FALLA,FALLA,-,a=2 incumple restricción de bit a(a-1)=0,Error: Error: Assert Failed. | Error in template Diferentes_0 line: 10,119.19

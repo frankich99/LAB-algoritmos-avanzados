@@ -1,0 +1,5 @@
+etapa,repeticiones,min_ms,mediana_ms,max_ms,muestras_ms
+Compilación (circom),5,58.54,64.2,71.01,59.27;58.54;64.67;71.01;64.20
+Cálculo de witness (node/wasm),5,113.6,115.41,121.56,113.81;121.56;113.60;119.12;115.41
+Generación de prueba (groth16 prove),5,1041.3,1116.52,1214.78,1116.52;1041.30;1157.51;1214.78;1093.52
+Verificación de prueba (groth16 verify),5,873.72,904.6,990.81,873.72;952.51;990.81;904.60;882.16

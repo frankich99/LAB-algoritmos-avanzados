@@ -1,0 +1,384 @@
+{
+  "entorno": [
+    {
+      "componente": "Sistema operativo",
+      "version": "Windows-11-10.0.26300-SP0"
+    },
+    {
+      "componente": "Arquitectura",
+      "version": "AMD64"
+    },
+    {
+      "componente": "Python",
+      "version": "3.12.8"
+    },
+    {
+      "componente": "Node.js",
+      "version": "v24.20.0"
+    },
+    {
+      "componente": "Circom",
+      "version": "circom compiler 2.2.3"
+    },
+    {
+      "componente": "snarkjs",
+      "version": "0.7.6"
+    },
+    {
+      "componente": "Powers of Tau",
+      "version": "pot.ptau (296367 bytes)"
+    }
+  ],
+  "python_resueltos": {
+    "modulus": 101,
+    "A": [
+      [
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        5,
+        1,
+        1,
+        0
+      ]
+    ],
+    "B": [
+      [
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0
+      ]
+    ],
+    "C": [
+      [
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "r1cs_rows": [
+      {
+        "caso": "Válido (x=3, v1=9, y=17)",
+        "witness": "[1, 3, 9, 17]",
+        "fila0_lhs": 9,
+        "fila0_rhs": 9,
+        "fila0_ok": true,
+        "fila1_lhs": 17,
+        "fila1_rhs": 17,
+        "fila1_ok": true,
+        "valido_global": true
+      },
+      {
+        "caso": "Inválido en fila 0 (v1=8 != 3^2)",
+        "witness": "[1, 3, 8, 16]",
+        "fila0_lhs": 9,
+        "fila0_rhs": 8,
+        "fila0_ok": false,
+        "fila1_lhs": 16,
+        "fila1_rhs": 16,
+        "fila1_ok": true,
+        "valido_global": false
+      },
+      {
+        "caso": "Inválido en fila 1 (4^2+4+5=25 != 17)",
+        "witness": "[1, 4, 16, 17]",
+        "fila0_lhs": 16,
+        "fila0_rhs": 16,
+        "fila0_ok": true,
+        "fila1_lhs": 25,
+        "fila1_rhs": 17,
+        "fila1_ok": false,
+        "valido_global": false
+      }
+    ],
+    "qap_roots": [
+      1,
+      2
+    ],
+    "Z_int": [
+      2,
+      -3,
+      1
+    ],
+    "Z_mod": [
+      2,
+      98,
+      1
+    ],
+    "qap_rows": [
+      {
+        "t": 1,
+        "Z_t_entero": 0,
+        "Z_t_mod_101": 0,
+        "es_raiz": true
+      },
+      {
+        "t": 2,
+        "Z_t_entero": 0,
+        "Z_t_mod_101": 0,
+        "es_raiz": true
+      },
+      {
+        "t": 3,
+        "Z_t_entero": 2,
+        "Z_t_mod_101": 2,
+        "es_raiz": false
+      }
+    ]
+  },
+  "cuadrado": {
+    "compile_counts": {
+      "non_linear": 1,
+      "linear": 1,
+      "public_inputs": 0,
+      "private_inputs": 1,
+      "public_outputs": 1,
+      "wires": 3,
+      "labels": 3
+    },
+    "r1cs_info": {
+      "raw": "[INFO]  snarkJS: Curve: bn-128\n[INFO]  snarkJS: # of Wires: 3\n[INFO]  snarkJS: # of Constraints: 1\n[INFO]  snarkJS: # of Private Inputs: 1\n[INFO]  snarkJS: # of Public Inputs: 0\n[INFO]  snarkJS: # of Labels: 3\n[INFO]  snarkJS: # of Outputs: 1",
+      "curva": "bn-128",
+      "wires": 3,
+      "restricciones": 1,
+      "entradas_privadas": 1,
+      "entradas_publicas": 0,
+      "salidas": 1,
+      "etiquetas": 3
+    },
+    "pruebas": [
+      {
+        "entrada_x": 3,
+        "salida_publica_y": 9,
+        "esperado_y": 9,
+        "witness_vector": "['1', '9', '3']",
+        "estado": "PASA",
+        "tiempo_ms": 121.74
+      },
+      {
+        "entrada_x": 4,
+        "salida_publica_y": 16,
+        "esperado_y": 16,
+        "witness_vector": "['1', '16', '4']",
+        "estado": "PASA",
+        "tiempo_ms": 117.4
+      }
+    ]
+  },
+  "diferentes": {
+    "compile_counts": {
+      "non_linear": 3,
+      "linear": 3,
+      "public_inputs": 0,
+      "private_inputs": 2,
+      "public_outputs": 1,
+      "wires": 5,
+      "labels": 5
+    },
+    "r1cs_info": {
+      "raw": "[INFO]  snarkJS: Curve: bn-128\n[INFO]  snarkJS: # of Wires: 5\n[INFO]  snarkJS: # of Constraints: 5\n[INFO]  snarkJS: # of Private Inputs: 2\n[INFO]  snarkJS: # of Public Inputs: 0\n[INFO]  snarkJS: # of Labels: 5\n[INFO]  snarkJS: # of Outputs: 1",
+      "curva": "bn-128",
+      "wires": 5,
+      "restricciones": 5,
+      "entradas_privadas": 2,
+      "entradas_publicas": 0,
+      "salidas": 1,
+      "etiquetas": 5
+    },
+    "pruebas": [
+      {
+        "a": "1",
+        "b": "0",
+        "archivo_entrada": "diferentes_1_0.json",
+        "resultado_esperado": "PASA",
+        "resultado_obtenido": "PASA",
+        "salida_publica": "1",
+        "motivo": "Bits válidos y distintos (delta=1, resultado=1)",
+        "detalle_error": "Sin error",
+        "tiempo_ms": 277.62
+      },
+      {
+        "a": "0",
+        "b": "1",
+        "archivo_entrada": "diferentes_0_1.json",
+        "resultado_esperado": "PASA",
+        "resultado_obtenido": "PASA",
+        "salida_publica": "1",
+        "motivo": "Bits válidos y distintos (delta=-1, resultado=1)",
+        "detalle_error": "Sin error",
+        "tiempo_ms": 135.96
+      },
+      {
+        "a": "1",
+        "b": "1",
+        "archivo_entrada": "diferentes_1_1.json",
+        "resultado_esperado": "FALLA",
+        "resultado_obtenido": "FALLA",
+        "salida_publica": "-",
+        "motivo": "Bits iguales: delta=0, resultado=0 != 1",
+        "detalle_error": "Error: Error: Assert Failed. | Error in template Diferentes_0 line: 18",
+        "tiempo_ms": 131.02
+      },
+      {
+        "a": "0",
+        "b": "0",
+        "archivo_entrada": "diferentes_0_0.json",
+        "resultado_esperado": "FALLA",
+        "resultado_obtenido": "FALLA",
+        "salida_publica": "-",
+        "motivo": "Bits iguales: delta=0, resultado=0 != 1",
+        "detalle_error": "Error: Error: Assert Failed. | Error in template Diferentes_0 line: 18",
+        "tiempo_ms": 117.1
+      },
+      {
+        "a": "2",
+        "b": "0",
+        "archivo_entrada": "diferentes_2_0.json",
+        "resultado_esperado": "FALLA",
+        "resultado_obtenido": "FALLA",
+        "salida_publica": "-",
+        "motivo": "a=2 incumple restricción de bit a(a-1)=0",
+        "detalle_error": "Error: Error: Assert Failed. | Error in template Diferentes_0 line: 10",
+        "tiempo_ms": 119.19
+      }
+    ]
+  },
+  "groth16": {
+    "pruebas": [
+      {
+        "prueba": "Verificación Groth16 válida",
+        "archivos": "verification_key.json + public.json + proof.json",
+        "codigo_salida": 0,
+        "resultado": "ACEPTADA (OK!)",
+        "salida_snarkjs": "[INFO]  snarkJS: OK!"
+      },
+      {
+        "prueba": "Negativa 1: public.json alterado (1 -> 0)",
+        "archivos": "verification_key.json + public_alterado.json + proof.json",
+        "codigo_salida": 1,
+        "resultado": "RECHAZADA (INVALID)",
+        "salida_snarkjs": "[ERROR] snarkJS: Invalid proof"
+      },
+      {
+        "prueba": "Negativa 2: proof.json alterado (pi_a[0])",
+        "archivos": "verification_key.json + public.json + proof_alterado.json",
+        "codigo_salida": 1,
+        "resultado": "RECHAZADA (INVALID)",
+        "salida_snarkjs": "[ERROR] snarkJS: Proof commitments are not valid."
+      },
+      {
+        "prueba": "Witness con entrada inválida (a=1, b=1)",
+        "archivos": "diferentes_1_1.json -> generate_witness.js",
+        "codigo_salida": 1,
+        "resultado": "ERROR DE RESTRICCIÓN",
+        "salida_snarkjs": "Error: Error: Assert Failed. | Error in template Diferentes_0 line: 18"
+      },
+      {
+        "prueba": "Witness con entrada no binaria (a=2, b=0)",
+        "archivos": "diferentes_2_0.json -> generate_witness.js",
+        "codigo_salida": 1,
+        "resultado": "ERROR DE RESTRICCIÓN",
+        "salida_snarkjs": "Error: Error: Assert Failed. | Error in template Diferentes_0 line: 10"
+      }
+    ],
+    "tiempos": [
+      {
+        "etapa": "Compilación (circom)",
+        "repeticiones": 5,
+        "min_ms": 58.54,
+        "mediana_ms": 64.2,
+        "max_ms": 71.01,
+        "muestras_ms": "59.27;58.54;64.67;71.01;64.20"
+      },
+      {
+        "etapa": "Cálculo de witness (node/wasm)",
+        "repeticiones": 5,
+        "min_ms": 113.6,
+        "mediana_ms": 115.41,
+        "max_ms": 121.56,
+        "muestras_ms": "113.81;121.56;113.60;119.12;115.41"
+      },
+      {
+        "etapa": "Generación de prueba (groth16 prove)",
+        "repeticiones": 5,
+        "min_ms": 1041.3,
+        "mediana_ms": 1116.52,
+        "max_ms": 1214.78,
+        "muestras_ms": "1116.52;1041.30;1157.51;1214.78;1093.52"
+      },
+      {
+        "etapa": "Verificación de prueba (groth16 verify)",
+        "repeticiones": 5,
+        "min_ms": 873.72,
+        "mediana_ms": 904.6,
+        "max_ms": 990.81,
+        "muestras_ms": "873.72;952.51;990.81;904.60;882.16"
+      }
+    ],
+    "tiempos_setup": {
+      "setup_ms": 911.93,
+      "contribute_ms": 1033.48,
+      "export_vkey_ms": 1118.98
+    },
+    "artefactos": [
+      {
+        "archivo": "diferentes.r1cs",
+        "bytes": 716,
+        "kib": 0.699,
+        "rol": "Sistema de restricciones R1CS binario"
+      },
+      {
+        "archivo": "witness.wtns",
+        "bytes": 236,
+        "kib": 0.23,
+        "rol": "Vector witness privado+público (NO se envía al verificador)"
+      },
+      {
+        "archivo": "diferentes_final.zkey",
+        "bytes": 3828,
+        "kib": 3.738,
+        "rol": "Clave de prueba Groth16 (solo educativa)"
+      },
+      {
+        "archivo": "verification_key.json",
+        "bytes": 2929,
+        "kib": 2.86,
+        "rol": "Clave pública de verificación Groth16"
+      },
+      {
+        "archivo": "proof.json",
+        "bytes": 805,
+        "kib": 0.786,
+        "rol": "Prueba sucinta Groth16 (puntos G1/G2)"
+      },
+      {
+        "archivo": "public.json",
+        "bytes": 8,
+        "kib": 0.008,
+        "rol": "Salidas/entradas públicas verificadas ([\"1\"])"
+      }
+    ],
+    "public_json": [
+      "1"
+    ],
+    "proof_protocol": "groth16",
+    "proof_curve": "bn128"
+  }
+}
