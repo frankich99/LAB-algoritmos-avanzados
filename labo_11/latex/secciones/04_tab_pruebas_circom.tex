@@ -1,0 +1,18 @@
+% !TEX root = ../main.tex
+\begin{table}[H]
+\centering
+\caption{Resultados de las cinco pruebas sobre \texttt{diferentes.circom} (5 señales y 5 restricciones R1CS compiladas).}
+\label{tab:diferentes-pruebas}
+\footnotesize
+\begin{tabularx}{\textwidth}{cccX}
+\toprule
+Entrada $(a, b)$ & Estado & Salida pública & Diagnóstico de restricciones \\
+\midrule
+$(1, 0)$ & \textbf{PASA} & 1 & Bits válidos y distintos (delta=1, resultado=1) \\
+$(0, 1)$ & \textbf{PASA} & 1 & Bits válidos y distintos (delta=-1, resultado=1) \\
+$(1, 1)$ & \textbf{FALLA} & - & Bits iguales: delta=0, resultado=0 != 1 (Assert Failed. | Error in template Diferentes\_0 line: 18) \\
+$(0, 0)$ & \textbf{FALLA} & - & Bits iguales: delta=0, resultado=0 != 1 (Assert Failed. | Error in template Diferentes\_0 line: 18) \\
+$(2, 0)$ & \textbf{FALLA} & - & a=2 incumple restricción de bit a(a-1)=0 (Assert Failed. | Error in template Diferentes\_0 line: 10) \\
+\bottomrule
+\end{tabularx}
+\end{table}

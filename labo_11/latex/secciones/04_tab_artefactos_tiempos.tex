@@ -1,0 +1,38 @@
+% !TEX root = ../main.tex
+\begin{table}[H]
+\centering
+\caption{Artefactos generados para \texttt{diferentes.circom} y sus tamaños en disco.}
+\label{tab:artefactos-tamanos}
+\small
+\begin{tabularx}{\textwidth}{lrrX}
+\toprule
+Archivo & Tamaño (B) & Tamaño (KiB) & Función en el protocolo \\
+\midrule
+\texttt{diferentes.r1cs} & 716 & 0.699 & Sistema de restricciones R1CS binario \\
+\texttt{witness.wtns} & 236 & 0.230 & Vector witness privado+público (NO se envía al verificador) \\
+\texttt{diferentes\_final.zkey} & 3,828 & 3.738 & Clave de prueba Groth16 (solo educativa) \\
+\texttt{verification\_key.json} & 2,929 & 2.860 & Clave pública de verificación Groth16 \\
+\texttt{proof.json} & 805 & 0.786 & Prueba sucinta Groth16 (puntos G1/G2) \\
+\texttt{public.json} & 8 & 0.008 & Salidas/entradas públicas verificadas (["1"]) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Tiempos de ejecución medidos con \texttt{measure\_command} ($n=5$ repeticiones, mediana en ms) para \texttt{diferentes.circom}.}
+\label{tab:tiempos-groth16}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Etapa medida & Repeticiones & Mínimo (ms) & Mediana (ms) & Máximo (ms) \\
+\midrule
+Compilación (circom) & 5 & 58.54 & \textbf{64.20} & 71.01 \\
+Cálculo de witness (node/wasm) & 5 & 113.60 & \textbf{115.41} & 121.56 \\
+Generación de prueba (groth16 prove) & 5 & 1041.30 & \textbf{1116.52} & 1214.78 \\
+Verificación de prueba (groth16 verify) & 5 & 873.72 & \textbf{904.60} & 990.81 \\
+\midrule
+\multicolumn{5}{l}{\scriptsize Setup único con \texttt{pot.ptau}: setup = 911.93~ms, contribute = 1033.48~ms, export vkey = 1118.98~ms.} \\
+\bottomrule
+\end{tabular}
+\end{table}
