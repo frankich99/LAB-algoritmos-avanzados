@@ -1,0 +1,6 @@
+prueba,archivos,codigo_salida,resultado,salida_snarkjs
+Verificación Groth16 válida,verification_key.json + public.json + proof.json,0,ACEPTADA (OK!),[INFO]  snarkJS: OK!
+Negativa 1: public.json alterado (1 -> 0),verification_key.json + public_alterado.json + proof.json,1,RECHAZADA (INVALID),[ERROR] snarkJS: Invalid proof
+Negativa 2: proof.json alterado (pi_a[0]),verification_key.json + public.json + proof_alterado.json,1,RECHAZADA (INVALID),[ERROR] snarkJS: Proof commitments are not valid.
+"Witness con entrada inválida (a=1, b=1)",diferentes_1_1.json -> generate_witness.js,1,ERROR DE RESTRICCIÓN,Error: Error: Assert Failed. | Error in template Diferentes_0 line: 18
+"Witness con entrada no binaria (a=2, b=0)",diferentes_2_0.json -> generate_witness.js,1,ERROR DE RESTRICCIÓN,Error: Error: Assert Failed. | Error in template Diferentes_0 line: 10

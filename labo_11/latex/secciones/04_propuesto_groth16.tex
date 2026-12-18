@@ -1,0 +1,67 @@
+% !TEX root = ../main.tex
+\section{Ejercicio propuesto 2: prueba Groth16, verificación y mediciones}
+
+\subsection{Flujo reproducible con Circom~2, \texttt{pot.ptau} y \texttt{snarkjs}}
+
+A partir de \texttt{circuitos/diferentes.circom} y del archivo Powers of Tau de desarrollo \texttt{circuitos/pot.ptau} ($296\,367$~bytes), automatizamos las cuatro fases del protocolo Groth16 en \texttt{circuitos/ejecutar\_groth16.ps1} y \texttt{python/experimentos.py}:
+
+\begin{lstlisting}[style=consolestyle, caption={Comandos ejecutados para compilar, calcular witness, preparar claves y verificar la prueba Groth16.}]
+circom circuitos/diferentes.circom --r1cs --wasm --sym -o circuitos/salida/diferentes
+snarkjs r1cs info circuitos/salida/diferentes/diferentes.r1cs
+node circuitos/salida/diferentes/diferentes_js/generate_witness.js \
+     circuitos/salida/diferentes/diferentes_js/diferentes.wasm \
+     circuitos/entradas/diferentes_1_0.json circuitos/salida/diferentes/witness.wtns
+snarkjs groth16 setup circuitos/salida/diferentes/diferentes.r1cs \
+     circuitos/pot.ptau circuitos/salida/diferentes/diferentes_0000.zkey
+snarkjs zkey contribute circuitos/salida/diferentes/diferentes_0000.zkey \
+     circuitos/salida/diferentes/diferentes_final.zkey --name="Laboratorio 11"
+snarkjs zkey export verificationkey circuitos/salida/diferentes/diferentes_final.zkey \
+     circuitos/salida/diferentes/verification_key.json
+snarkjs groth16 prove circuitos/salida/diferentes/diferentes_final.zkey \
+     circuitos/salida/diferentes/witness.wtns \
+     circuitos/salida/diferentes/proof.json circuitos/salida/diferentes/public.json
+snarkjs groth16 verify circuitos/salida/diferentes/verification_key.json \
+     circuitos/salida/diferentes/public.json circuitos/salida/diferentes/proof.json
+\end{lstlisting}
+
+\subsection{Diferencia entre compilar, generar witness, probar y verificar}
+
+Durante la práctica separamos claramente la responsabilidad de cada etapa:
+\begin{enumerate}
+    \item \textbf{Compilar (\texttt{circom}):} traduce el código fuente del circuito a su sistema algebraico de restricciones (\texttt{.r1cs}), tabla de símbolos (\texttt{.sym}) y calculadora de witness (\texttt{.wasm}). Se ejecuta una sola vez por diseño de circuito y no utiliza ninguna entrada privada.
+    \item \textbf{Generar witness (\texttt{generate\_witness.js}):} ejecuta el circuito en el lado del probador con entradas concretas (\texttt{a=1, b=0}) y produce \texttt{witness.wtns} con todas las señales (públicas, privadas e intermedias). Si alguna restricción se viola, esta fase aborta antes de emitir el archivo.
+    \item \textbf{Probar (\texttt{groth16 prove}):} toma \texttt{witness.wtns} y la clave de prueba \texttt{diferentes\_final.zkey} (derivada de \texttt{diferentes.r1cs} y \texttt{pot.ptau}) para calcular \texttt{proof.json} y \texttt{public.json} mediante operaciones sobre la curva elíptica \texttt{bn-128}.
+    \item \textbf{Verificar (\texttt{groth16 verify}):} se ejecuta en el lado del verificador usando exclusivamente \texttt{verification\_key.json}, \texttt{public.json} y \texttt{proof.json}. Comprueba ecuaciones de emparejamiento bilineal sin acceder jamás a las entradas privadas.
+\end{enumerate}
+
+\textbf{¿Por qué no se transmite el witness al verificador?} Porque \texttt{witness.wtns} contiene literalmente los valores en claro de todas las señales privadas (\texttt{a}, \texttt{b} y \texttt{delta}). Enviarlo destruiría de inmediato la propiedad de conocimiento cero. El probador solo entrega \texttt{proof.json} y \texttt{public.json}, que bastan para convencer al verificador de que existe un witness válido sin revelar cuál es.
+
+\subsection{Pruebas obligatorias de verificación positiva y negativa}
+
+La Tabla~\ref{tab:groth16-pruebas} concentra las cinco comprobaciones realizadas sobre el flujo Groth16: la verificación válida, la alteración de la salida pública (\texttt{["1"]} cambiada a \texttt{["0"]} en \texttt{public\_alterado.json}), la alteración de un solo dígito en la coordenada \texttt{pi\_a[0]} de \texttt{proof\_alterado.json}, y los fallos controlados al intentar generar witness para las entradas inválidas $(1, 1)$ y $(2, 0)$.
+
+\input{secciones/04_tab_pruebas_groth16.tex}
+
+Ambas verificaciones negativas fueron rechazadas de forma determinista por \texttt{snarkjs}: modificar \texttt{public.json} rompe la ecuación de emparejamiento asociada a las señales públicas (\texttt{Invalid proof}), mientras que alterar un dígito en \texttt{proof.json} invalida el punto sobre el grupo de curva elíptica (\texttt{Proof commitments are not valid}).
+
+\subsection{Artefactos, tamaños y tiempos medidos}
+
+Siguiendo la metodología de la guía, registramos los tamaños en disco y la mediana de cinco repeticiones para cada operación repetible (Tablas~\ref{tab:artefactos-tamanos} y \ref{tab:tiempos-groth16}). Las Figuras~\ref{fig:tiempos-groth16} y \ref{fig:tamanos-artefactos} muestran por separado ambos resultados.
+
+\input{secciones/04_tab_artefactos_tiempos.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{fig2_tiempos_groth16.png}
+\caption{Tiempos medianos y rango mínimo--máximo ($n = 5$ repeticiones) para las cuatro operaciones repetibles sobre \texttt{diferentes.circom}.}
+\label{fig:tiempos-groth16}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{fig3_tamanos_artefactos.png}
+\caption{Comparación en escala logarítmica de los tamaños en bytes de los artefactos generados para \texttt{diferentes.circom}.}
+\label{fig:tamanos-artefactos}
+\end{figure}
+
+Al interpretar estas mediciones observamos dos aspectos relevantes. Primero, \texttt{proof.json} ocupa apenas $805$~bytes (tres elementos de curva serializados en JSON) y \texttt{public.json} solo $8$~bytes; ese tamaño sucinto es una propiedad distintiva de Groth16 y se mantiene constante incluso cuando el circuito crece. Segundo, en un circuito de solo $5$ restricciones la verificación por CLI tarda casi tanto como la generación de prueba porque el tiempo medido incluye el arranque del proceso \texttt{node} y la inicialización del módulo \texttt{snarkjs}, no únicamente los emparejamientos criptográficos. Tal como señala la guía, estos tiempos describen el costo local de ejecución y no deben compararse entre circuitos distintos como si representaran niveles de seguridad.

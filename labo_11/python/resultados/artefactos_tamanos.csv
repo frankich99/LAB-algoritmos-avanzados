@@ -1,0 +1,7 @@
+archivo,bytes,kib,rol
+diferentes.r1cs,716,0.699,Sistema de restricciones R1CS binario
+witness.wtns,236,0.23,Vector witness privado+público (NO se envía al verificador)
+diferentes_final.zkey,3828,3.738,Clave de prueba Groth16 (solo educativa)
+verification_key.json,2929,2.86,Clave pública de verificación Groth16
+proof.json,805,0.786,Prueba sucinta Groth16 (puntos G1/G2)
+public.json,8,0.008,"Salidas/entradas públicas verificadas ([""1""])"
