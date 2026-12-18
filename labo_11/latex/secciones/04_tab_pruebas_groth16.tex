@@ -1,0 +1,18 @@
+% !TEX root = ../main.tex
+\begin{table}[H]
+\centering
+\caption{Resultados de verificación Groth16 válida, pruebas negativas y generación de witness con entradas inválidas.}
+\label{tab:groth16-pruebas}
+\footnotesize
+\begin{tabularx}{\textwidth}{l c c X}
+\toprule
+Prueba ejecutada & Código & Resultado & Salida registrada por \texttt{snarkjs} / \texttt{node} \\
+\midrule
+Verificación Groth16 válida & 0 & \textbf{ACEPTADA (OK!)} & \texttt{[INFO]  snarkJS: OK!} \\
+Negativa 1: public.json alterado (1 -> 0) & 1 & \textbf{RECHAZADA (INVALID)} & \texttt{[ERROR] snarkJS: Invalid proof} \\
+Negativa 2: proof.json alterado (pi\_a[0]) & 1 & \textbf{RECHAZADA (INVALID)} & \texttt{[ERROR] snarkJS: Proof commitments are not valid.} \\
+Witness con entrada inválida (a=1, b=1) & 1 & \textbf{ERROR DE RESTRICCIÓN} & \texttt{Assert Failed. | Error in template Diferentes\_0 line: 18} \\
+Witness con entrada no binaria (a=2, b=0) & 1 & \textbf{ERROR DE RESTRICCIÓN} & \texttt{Assert Failed. | Error in template Diferentes\_0 line: 10} \\
+\bottomrule
+\end{tabularx}
+\end{table}
